@@ -87,7 +87,7 @@ download button points there). Run it by hand from Actions > Release macOS build
 ## Installing the .dmg
 
 1. Download `Arc-macos-arm64.dmg` from the latest release, or open a local
-   `release/Arc-<version>-arm64.dmg`, and drag Arc into Applications. and drag Arc into Applications.
+   `release/Arc-<version>-arm64.dmg`, and drag Arc into Applications.
 2. Builds are ad hoc signed (no Apple Developer ID, no notarization). If you copied the app from
    another machine or downloaded it, macOS marks it as quarantined and Gatekeeper will refuse to
    open it. Clear the flag once:
