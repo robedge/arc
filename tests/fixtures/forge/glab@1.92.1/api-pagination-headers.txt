@@ -1,0 +1,8 @@
+HTTP/2.0 200 OK
+Link: <https://gitlab.com/api/v4/projects/group%2Fproject/merge_requests/1/discussions?page=2&per_page=2>; rel="next", <...page=1...>; rel="first", <...page=13...>; rel="last"
+Ratelimit-Remaining: 1976
+X-Next-Page: 2
+X-Page: 1
+X-Per-Page: 2
+X-Total: 25
+X-Total-Pages: 13

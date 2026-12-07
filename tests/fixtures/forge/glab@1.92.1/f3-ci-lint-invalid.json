@@ -1,0 +1,8 @@
+{
+  "valid": false,
+  "errors": [
+    "jobs:fail:script config should be a string or a nested array of strings up to 10 levels deep"
+  ],
+  "warnings": [],
+  "includes": []
+}

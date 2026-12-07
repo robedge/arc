@@ -697,6 +697,57 @@ describe('UsageRecorder usage:changed push', () => {
   })
 })
 
+describe('UsageRecorder.recordDraft', () => {
+  const draft = {
+    sessionId: 's1',
+    draftId: 'd1',
+    provider: 'claude' as const,
+    model: 'claude-haiku-5-5',
+    input: 2,
+    cacheWrite: 1512,
+    cacheRead: 0,
+    output: 800
+  }
+
+  it('writes one helper row of the brain with the session and group names, and pushes the session', () => {
+    vi.useFakeTimers()
+    try {
+      expect(recorder.recordDraft(draft)).toBe(true)
+      vi.advanceTimersByTime(5000)
+    } finally {
+      vi.useRealTimers()
+    }
+    expect(rows()).toHaveLength(1)
+    expect(rows()[0]).toMatchObject({
+      session_id: 's1',
+      agent_key: 'brain',
+      agent_role: 'brain',
+      provider: 'claude',
+      model: 'claude-haiku-5-5',
+      source: 'helper',
+      input_tokens: 2,
+      cache_write_tokens: 1512,
+      output_tokens: 800,
+      call_count: 0,
+      max_call_input: 0,
+      setup_tokens: 0,
+      arc_setup_tokens: 0,
+      session_name: 'Fix the docs',
+      group_name: 'Docs group',
+      turn_key: 'pr-draft:d1'
+    })
+    expect(pushes.at(-1)?.total.output).toBe(800)
+    expect(changed).toBe(1)
+  })
+
+  it('counts a draft once, and writes nothing for a session that is gone', () => {
+    expect(recorder.recordDraft(draft)).toBe(true)
+    expect(recorder.recordDraft(draft)).toBe(false)
+    expect(recorder.recordDraft({ ...draft, draftId: 'd2', sessionId: 'gone' })).toBe(false)
+    expect(rows()).toHaveLength(1)
+  })
+})
+
 type ProgressEvent = Extract<AgentEvent, { type: 'usage-progress' }>
 
 function progress(over: Partial<ProgressEvent> = {}): AgentEvent {

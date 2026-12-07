@@ -15,6 +15,7 @@ import type {
 import { messageFor } from '../ipc/messages'
 import { createStreamBuffer } from './stream-buffer'
 import { knowledgeSuggestions } from './knowledge-suggestions.svelte'
+import { pullRequests } from './pull-requests.svelte'
 import { attachments, sessionKey } from './attachments.svelte'
 import { BRAIN_TAB, workerTerminals } from './worker-terminals.svelte'
 
@@ -99,6 +100,7 @@ class ActiveSessionStore {
     this.attentionFocus = null
     this.attentionFolded = false
     knowledgeSuggestions.reset()
+    pullRequests.hide()
     this.changedFileCount = 0
     this.loading = true
     this.loadError = null
@@ -139,6 +141,7 @@ class ActiveSessionStore {
     this.attention = snapshot.attention
     this.changedFileCount = snapshot.changedFileCount
     knowledgeSuggestions.setSnapshot(snapshot.header.id, snapshot.knowledgeSuggestions)
+    void pullRequests.show(snapshot.header.id)
     this.baseSeq = snapshot.seq
     this.hasEarlier = snapshot.messages.length >= PAGE_SIZE
     this.loadingEarlier = false
@@ -166,6 +169,7 @@ class ActiveSessionStore {
 
   close(): void {
     this.openToken++
+    pullRequests.hide()
     this.buffer.dispose()
     this.dirtyChoice = null
     this.sessionId = null

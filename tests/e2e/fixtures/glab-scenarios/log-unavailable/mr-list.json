@@ -1,0 +1,12 @@
+[
+  {
+    "iid": 412,
+    "title": "Fix order sync retries",
+    "state": "opened",
+    "draft": false,
+    "web_url": "https://gitlab.com/arc-test/api/-/merge_requests/412",
+    "source_branch": "arc/fix-order-sync",
+    "target_branch": "dev",
+    "sha": "9282fb6060aed5bc4820e8f7eb3f4a1cbd9e9fa7"
+  }
+]

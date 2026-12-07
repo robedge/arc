@@ -1,0 +1,25 @@
+{
+  "recorded": "2026-12-05",
+  "cliVersion": "2026.11.13-eacade1",
+  "plan": "Free",
+  "model": "Auto (`--model auto`; the stream's init says \"Auto\")",
+  "wallSeconds": 5.98,
+  "durationMs": 3647,
+  "usage": {
+    "inputTokens": 13758,
+    "outputTokens": 240,
+    "cacheReadTokens": 4224,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 76
+  },
+  "title": "Add rate limiting to login endpoint",
+  "titleLength": 35,
+  "toolEventsInStream": 0,
+  "chatPersisted": true,
+  "filesLeft": [
+    "~/.cursor/chats/<workspace-hash>/<session_id>/store.db",
+    "~/.cursor/chats/<workspace-hash>/<session_id>/meta.json",
+    "~/.cursor/projects/<cwd-with-dashes>/agent-transcripts/<session_id>/<session_id>.jsonl",
+    "~/.cursor/projects/<cwd-with-dashes>/{.workspace-trusted,mcp-auth.json,repo.json,worker.log}"
+  ]
+}

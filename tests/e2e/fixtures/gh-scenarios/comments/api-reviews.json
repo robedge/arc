@@ -1,0 +1,26 @@
+[
+  {
+    "id": 5004,
+    "user": {
+      "login": "reviewer-ann",
+      "type": "User"
+    },
+    "body": "A few small notes inline.",
+    "state": "COMMENTED",
+    "submitted_at": "2026-12-05T10:30:00Z",
+    "commit_id": "9282fb6060aed5bc4820e8f7eb3f4a1cbd9e9fa7",
+    "html_url": "https://github.com/arc-test/api/pull/412#pullrequestreview-5004"
+  },
+  {
+    "id": 5005,
+    "user": {
+      "login": "reviewer-sam",
+      "type": "User"
+    },
+    "body": "",
+    "state": "COMMENTED",
+    "submitted_at": "2026-12-05T10:15:01Z",
+    "commit_id": "9282fb6060aed5bc4820e8f7eb3f4a1cbd9e9fa7",
+    "html_url": "https://github.com/arc-test/api/pull/412#pullrequestreview-5005"
+  }
+]

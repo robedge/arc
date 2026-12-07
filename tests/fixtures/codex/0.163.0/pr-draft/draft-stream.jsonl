@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"01a2499a-3062-7fa2-b134-49ab0f2d479f"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"Title: Add rate limiting to the login endpoint\n\nLimit login attempts to five per IP per minute and return HTTP 429 with a `Retry-After` header when the limit is reached.\n\n## Changes\n\n- Add a sliding-window rate limiter keyed by client IP.\n- Apply it to `POST /auth/login`.\n- Add unit and integration coverage for rate limiting and the 429 response.\n\n## Testing\n\nAll 31 tests pass."}}
+{"type":"turn.completed","usage":{"input_tokens":16787,"cached_input_tokens":11392,"cache_write_input_tokens":0,"output_tokens":91,"reasoning_output_tokens":0}}

@@ -1,0 +1,20 @@
+[
+  {
+    "id": 5001,
+    "pull_request_review_id": 6001,
+    "user": {
+      "login": "reviewer-sam",
+      "type": "User"
+    },
+    "path": "src/queue.ts",
+    "line": 2,
+    "original_line": 2,
+    "side": "RIGHT",
+    "subject_type": "line",
+    "diff_hunk": "@@ -0,0 +1,5 @@\n+export const queue = []\n+export function push(x) {",
+    "body": "Guard against a full queue here, and add a test for it.",
+    "created_at": "2026-12-05T10:15:00Z",
+    "updated_at": "2026-12-05T12:30:00Z",
+    "html_url": "https://github.com/arc-test/api/pull/412#discussion_r5001"
+  }
+]

@@ -1,0 +1,4 @@
+{
+  "auth": "signed-in",
+  "routes": [{ "argv": ["api", "projects/*"], "stdout": "mr-list.json" }]
+}

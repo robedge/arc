@@ -67,13 +67,19 @@
   import { sampleRequests } from './attention-samples'
   import { messageKinds, type MessageKind } from '../components/ui/kinds'
   import UndoDialog from '../components/review/UndoDialog.svelte'
+  import OpenRequestDialog from '../components/review/OpenRequestDialog.svelte'
+  import PrsChip from '../components/sessions/PrsChip.svelte'
+  import PrsPanel from '../components/sessions/PrsPanel.svelte'
+  import PrRow from '../components/sessions/PrRow.svelte'
+  import CheckLogView from '../components/sessions/CheckLogView.svelte'
+  import type { RequestCommentView, RequestView } from '@shared/types/forge'
   import PushDialog from '../components/review/PushDialog.svelte'
   import DiffLine from '../components/review/DiffLine.svelte'
   import DiffSplit from '../components/review/DiffSplit.svelte'
   import NoteComposer from '../components/review/NoteComposer.svelte'
   import NoteThread from '../components/review/NoteThread.svelte'
   import { toSplitRows, toUnifiedRows } from '../review/diff-rows'
-  import type { ReviewNote } from '@shared/types/review'
+  import type { ReviewNote, ReviewPrComment } from '@shared/types/review'
   import AgentLoadSettings from '../components/settings/AgentLoadSettings.svelte'
   import PluginsSettings from '../components/settings/PluginsSettings.svelte'
   import ProvidersSettings from '../components/settings/ProvidersSettings.svelte'
@@ -427,6 +433,118 @@
   let dirtyOpen = $state(false)
   let undoPreview = $state<'plain' | 'warning' | 'busy' | null>(null)
   let pushPreview = $state<'idle' | 'busy' | 'error' | null>(null)
+  let prsPanelOpen = $state(false)
+  const logLines = (n: number): string[] =>
+    Array.from({ length: n }, (_, i) =>
+      i === n - 12
+        ? 'Error: expected 200 but received 502 in order-sync.test.ts'
+        : `step ${i + 1} ok`
+    )
+  const logSamples = {
+    short: { lines: logLines(40), firstErrorIndex: 28, truncated: false, totalLines: 40 },
+    long: { lines: logLines(500), firstErrorIndex: 488, truncated: true, totalLines: 1200 },
+    unavailable: 'unavailable'
+  } as const
+  const prsCheck = (
+    id: string,
+    name: string,
+    state: RequestView['checks'][number]['state'],
+    seconds: number | null,
+    detailsUrl: string | null = `https://github.com/acme/payments/actions/runs/${id}`
+  ): RequestView['checks'][number] => ({
+    id,
+    name,
+    state,
+    startedAt: seconds === null ? null : 1_000_000,
+    completedAt: seconds === null || state === 'running' ? null : 1_000_000 + seconds * 1000,
+    hasLog: detailsUrl !== null,
+    detailsUrl
+  })
+  const prsComment = (
+    id: string,
+    author: string,
+    body: string,
+    status: 'new' | 'seen' | 'sent',
+    extra: { path?: string; line?: number; edited?: boolean; own?: boolean } = {}
+  ): RequestCommentView => ({
+    id,
+    author,
+    isOwn: extra.own ?? false,
+    body,
+    path: extra.path ?? null,
+    line: extra.line ?? null,
+    side: extra.path ? 'new' : null,
+    createdAt: Date.now() - 3_600_000,
+    updatedAt: Date.now() - 3_600_000,
+    status,
+    editedSinceSent: extra.edited ?? false
+  })
+  const prsSampleRequests: RequestView[] = [
+    {
+      id: 'sample-412',
+      host: 'github',
+      repo: 'acme/payments',
+      number: 412,
+      title: 'Fix order sync retries',
+      url: 'https://github.com/acme/payments/pull/412',
+      state: 'open',
+      targetBranch: 'dev',
+      noJobs: false,
+      refreshedAt: null,
+      checks: [
+        prsCheck('1', 'build', 'passed', 65),
+        prsCheck('2', 'lint', 'failed', 42),
+        prsCheck('3', 'integration', 'running', 120),
+        prsCheck('4', 'deploy preview', 'waiting', null),
+        prsCheck('5', 'nightly', 'cancelled', 8),
+        prsCheck('6', 'docs', 'skipped', 0),
+        prsCheck('7', 'coverage', 'passed', 91, null)
+      ],
+      newComments: 2,
+      comments: [
+        prsComment('k1', 'Sam', 'Please cap the retries.', 'new', {
+          path: 'api/src/sync/queue.ts',
+          line: 42
+        }),
+        prsComment('k2', 'Priya', 'Looks good overall.', 'new'),
+        prsComment('k3', 'Sam', 'Moved to config.', 'sent', {
+          path: 'api/src/sync/queue.ts',
+          line: 7
+        }),
+        prsComment('k4', 'Lee', 'Reworded after sending.', 'sent', { edited: true }),
+        prsComment('k5', 'You', 'My own note on the host.', 'seen', { own: true })
+      ]
+    },
+    {
+      id: 'sample-7',
+      host: 'gitlab',
+      repo: 'acme/web',
+      number: 7,
+      title: 'Tidy the settings page',
+      url: 'https://gitlab.com/acme/web/-/merge_requests/7',
+      state: 'draft',
+      targetBranch: 'main',
+      noJobs: true,
+      refreshedAt: null,
+      checks: []
+    },
+    {
+      id: 'sample-3',
+      host: 'github',
+      repo: 'acme/api',
+      number: 3,
+      title: 'Add rate limits',
+      url: 'https://github.com/acme/api/pull/3',
+      state: 'merged',
+      targetBranch: 'dev',
+      noJobs: false,
+      refreshedAt: null,
+      checks: [prsCheck('8', 'build', 'passed', 30)]
+    }
+  ]
+  let openPreview = $state<
+    'idle' | 'busy' | 'error' | 'missing-base' | 'drafting' | 'template' | null
+  >(null)
   const previewCodexHeader = () => ({
     ...previewHeader,
     id: 'preview-codex',
@@ -848,6 +966,38 @@
       oncancel={() => {}}
     />
     <NoteThread {notes} />
+  </div>
+  {@const prBase = {
+    requestId: 'sample-412',
+    projectId: 'p1',
+    host: 'github' as const,
+    tag: 'PR #412',
+    author: 'Sam',
+    isOwn: false,
+    path: 'api/src/sync/queue.ts',
+    side: 'new' as const,
+    line: 42,
+    createdAt: Date.now() - 3_600_000,
+    status: 'new' as const,
+    editedSinceSent: false,
+    changedSince: false,
+    lineGone: false
+  }}
+  {@const prComments: ReviewPrComment[] = [
+    { ...prBase, id: 'c1', body: 'Please cap the retries here.' },
+    { ...prBase, id: 'c2', body: 'Already sent to the brain.', status: 'sent' },
+    {
+      ...prBase,
+      id: 'c3',
+      body: 'Reworded after it was sent.',
+      status: 'sent',
+      editedSinceSent: true
+    },
+    { ...prBase, id: 'c4', body: 'The line moved on.', changedSince: true },
+    { ...prBase, id: 'c5', body: 'My own comment on the host.', author: 'You', isOwn: true, status: 'seen' }
+  ]}
+  <div inert class="mt-3 flex flex-col gap-3" data-preview-pr-comments>
+    <NoteThread {prComments} />
   </div>
 {/snippet}
 
@@ -1626,6 +1776,92 @@
                 files: []
               },
               {
+                projectId: 'p-signed-out',
+                projectName: 'web',
+                branch: 'arc/fix-order-sync',
+                push: {
+                  state: 'pushed',
+                  remote: 'origin',
+                  at: Date.now() - 3600000,
+                  newerCommits: 0,
+                  request: {
+                    status: 'signed-out',
+                    host: 'github',
+                    reason: 'signed-out',
+                    message: 'Sign in to GitHub to open pull requests',
+                    command: 'gh auth login'
+                  }
+                },
+                uncommitted: { state: 'unavailable' },
+                files: []
+              },
+              {
+                projectId: 'p-not-pushed',
+                projectName: 'ledger',
+                branch: 'arc/fix-order-sync',
+                push: {
+                  state: 'pushed',
+                  remote: 'origin',
+                  at: Date.now() - 5400000,
+                  newerCommits: 0,
+                  request: { status: 'not-pushed', host: 'github' }
+                },
+                uncommitted: { state: 'unavailable' },
+                files: []
+              },
+              {
+                projectId: 'p-ready',
+                projectName: 'payments',
+                branch: 'arc/fix-order-sync',
+                push: {
+                  state: 'pushed',
+                  remote: 'origin',
+                  at: Date.now() - 5400000,
+                  newerCommits: 0,
+                  request: { status: 'ready', host: 'github' }
+                },
+                uncommitted: { state: 'unavailable' },
+                files: []
+              },
+              {
+                projectId: 'p-ready-gl',
+                projectName: 'mobile',
+                branch: 'arc/fix-order-sync',
+                push: {
+                  state: 'pushed',
+                  remote: 'origin',
+                  at: Date.now() - 5400000,
+                  newerCommits: 0,
+                  request: { status: 'ready', host: 'gitlab' }
+                },
+                uncommitted: { state: 'unavailable' },
+                files: []
+              },
+              {
+                projectId: 'p-open-pr',
+                projectName: 'billing',
+                branch: 'arc/fix-order-sync',
+                push: {
+                  state: 'pushed',
+                  remote: 'origin',
+                  at: Date.now() - 7200000,
+                  newerCommits: 0,
+                  request: {
+                    status: 'open',
+                    host: 'github',
+                    request: {
+                      id: 'pr-sample',
+                      number: 412,
+                      title: 'Fix order sync retries',
+                      url: 'https://github.com/acme/billing/pull/412',
+                      state: 'open'
+                    }
+                  }
+                },
+                uncommitted: { state: 'unavailable' },
+                files: []
+              },
+              {
                 projectId: 'p-one',
                 projectName: 'infra',
                 branch: 'arc/fix-order-sync',
@@ -1645,6 +1881,16 @@
           <Button onclick={() => (pushPreview = 'idle')}>Open Push dialog</Button>
           <Button onclick={() => (pushPreview = 'busy')}>Open Push dialog, busy</Button>
           <Button onclick={() => (pushPreview = 'error')}>Open Push dialog, failed</Button>
+          <Button onclick={() => (openPreview = 'idle')}>Open request dialog</Button>
+          <Button onclick={() => (openPreview = 'missing-base')}
+            >Open request dialog, base missing</Button
+          >
+          <Button onclick={() => (openPreview = 'drafting')}>Open request dialog, drafting</Button>
+          <Button onclick={() => (openPreview = 'template')}
+            >Open request dialog, template used</Button
+          >
+          <Button onclick={() => (openPreview = 'busy')}>Open request dialog, busy</Button>
+          <Button onclick={() => (openPreview = 'error')}>Open request dialog, host refused</Button>
         </div>
         {#if pushPreview}
           <PushDialog
@@ -1664,6 +1910,39 @@
             onconfirm={async () => null}
             oncancel={() => (pushPreview = null)}
             ondone={() => (pushPreview = null)}
+          />
+        {/if}
+        {#if openPreview}
+          <OpenRequestDialog
+            repoName="payments"
+            host="github"
+            branches={['dev', 'main', 'release/2.4']}
+            baseBranch={openPreview === 'missing-base' ? 'develop' : 'dev'}
+            template={openPreview === 'drafting'
+              ? undefined
+              : {
+                  title: 'Fix order sync retries',
+                  body: '- Retry failed order syncs\n- Log the last error\n\nRelated: acme/billing#412'
+                }}
+            drafting={openPreview === 'drafting'}
+            usedTemplate={openPreview === 'template'}
+            command={openPreview === 'missing-base'
+              ? undefined
+              : 'gh pr create --base dev --head arc/fix-order-sync --title "Fix order sync retries" --body-file -'}
+            onpreview={async () => null}
+            busy={openPreview === 'busy'}
+            failure={openPreview === 'error'
+              ? {
+                  code: 'FORGE_REJECTED',
+                  details: {
+                    reason:
+                      'a pull request for branch "arc/fix-order-sync" into branch "dev" already exists'
+                  }
+                }
+              : undefined}
+            onconfirm={async () => null}
+            oncancel={() => (openPreview = null)}
+            ondone={() => (openPreview = null)}
           />
         {/if}
         {#if dirtyOpen}
@@ -1880,6 +2159,44 @@
       </div>
     {/snippet}
     {@render block('Knowledge suggestions', knowledgeSuggestions)}
+
+    {#snippet pullRequestsSample()}
+      <div data-preview-prs class="flex flex-col gap-4">
+        <div inert class="flex flex-wrap items-center gap-3" data-preview-prs-chips>
+          {#each ['passed', 'running', 'failed', 'none'] as const as state (state)}
+            <PrsChip prs={{ count: 2, state, newComments: 0 }} onclick={() => {}} />
+          {/each}
+          <PrsChip prs={{ count: 2, state: 'passed', newComments: 2 }} onclick={() => {}} />
+        </div>
+        <ul inert class="flex flex-col gap-2" data-preview-prs-rows>
+          {#each prsSampleRequests as request, i (request.id)}
+            <PrRow {request} expanded={i < 2} onopen={() => {}} onviewlog={() => {}} />
+          {/each}
+        </ul>
+        <div inert class="flex flex-col gap-4" data-preview-check-logs>
+          {#each Object.entries(logSamples) as [name, sample] (name)}
+            <div data-preview-check-log={name}>
+              <CheckLogView
+                check={prsSampleRequests[0]!.checks[1]!}
+                host="github"
+                preloaded={sample}
+                onback={() => {}}
+                onopen={() => {}}
+              />
+            </div>
+          {/each}
+        </div>
+        <div><Button onclick={() => (prsPanelOpen = true)}>Open pull requests panel</Button></div>
+        {#if prsPanelOpen}
+          <PrsPanel
+            requests={prsSampleRequests}
+            onclose={() => (prsPanelOpen = false)}
+            onopen={() => {}}
+          />
+        {/if}
+      </div>
+    {/snippet}
+    {@render block('Pull requests', pullRequestsSample)}
 
     {#snippet novaSample()}
       <div data-preview-nova class="h-96 max-w-[340px]"><NovaPanel preview /></div>

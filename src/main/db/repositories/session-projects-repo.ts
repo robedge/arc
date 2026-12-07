@@ -21,6 +21,10 @@ export class SessionProjectsRepo {
     )
   }
 
+  get(id: number): SessionProjectRow | undefined {
+    return this.db.select().from(sessionProjects).where(eq(sessionProjects.id, id)).get()
+  }
+
   listBySession(sessionId: string): SessionProjectRow[] {
     return this.db
       .select()

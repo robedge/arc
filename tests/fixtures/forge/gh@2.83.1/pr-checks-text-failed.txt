@@ -1,0 +1,11 @@
+govulncheck	fail	42s	https://github.com/cli/cli/actions/runs/44657416107/job/145313631391	
+CodeQL	pass	5s	https://github.com/cli/cli/runs/145313985379	
+CodeQL-Build (actions, none, security-and-quality)	pass	41s	https://github.com/cli/cli/actions/runs/44657416141/job/145313640896	
+CodeQL-Build (go, manual, ./.github/codeql/codeql-config.yml)	pass	2m12s	https://github.com/cli/cli/actions/runs/44657416141/job/145313641389	
+build (macos-latest)	pass	6m25s	https://github.com/cli/cli/actions/runs/44657416158/job/145313665280	
+build (ubuntu-latest)	pass	4m18s	https://github.com/cli/cli/actions/runs/44657416158/job/145313664679	
+build (windows-latest)	pass	8m39s	https://github.com/cli/cli/actions/runs/44657416158/job/145313665279	
+integration-tests (macos-latest)	pass	1m35s	https://github.com/cli/cli/actions/runs/44657416158/job/145313665307	
+integration-tests (ubuntu-latest)	pass	1m9s	https://github.com/cli/cli/actions/runs/44657416158/job/145313665373	
+integration-tests (windows-latest)	pass	2m34s	https://github.com/cli/cli/actions/runs/44657416158/job/145313665102	
+lint	pass	2m51s	https://github.com/cli/cli/actions/runs/44657416107/job/145313631806	

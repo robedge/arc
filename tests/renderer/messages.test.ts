@@ -44,6 +44,8 @@ const expected: Record<string, string> = {
   NO_REMOTE: 'No remote configured',
   WAITING_FOR_CHECKOUT: 'Waiting for your checkout',
   PUSH_FAILED: 'The push failed.',
+  FORGE_REJECTED: 'The host refused the request.',
+  LOG_UNAVAILABLE: 'Log not available in Arc',
   PLUGIN_FAILED: 'The plugin change failed.',
   PLUGIN_BUSY: 'Another plugin change is in progress.',
   NOTE_NOT_FOUND: 'That note no longer exists.',
@@ -71,6 +73,12 @@ describe('messageFor', () => {
       ).toBe(message)
     })
   }
+
+  it("shows the host's own words for FORGE_REJECTED", () => {
+    expect(
+      messageFor({ code: 'FORGE_REJECTED', details: { reason: 'a pull request already exists' } })
+    ).toBe('a pull request already exists')
+  })
 
   it('covers every error code except EXTERNAL_MODIFIED (banner, not a message)', () => {
     const covered = new Set(Object.keys(expected))

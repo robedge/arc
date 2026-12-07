@@ -23,4 +23,6 @@ export const cliLog = log.scope('cli')
 export const sessionsLog = log.scope('sessions')
 export const dbLog = log.scope('db')
 export const voiceLog = log.scope('voice')
+/** Spec 017: host, request number, exit codes and error kinds only; never titles, comments, logs or addresses. */
+export const forgeLog = log.scope('forge')
 export { log }

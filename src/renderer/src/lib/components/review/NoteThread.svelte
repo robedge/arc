@@ -1,20 +1,34 @@
 <script lang="ts">
-  import type { ReviewNote } from '@shared/types/review'
+  import type { ReviewNote, ReviewPrComment } from '@shared/types/review'
   import { messageFor } from '../../ipc/messages'
+  import ErrorText from '../ui/ErrorText.svelte'
   import { review } from '../../stores/review.svelte'
   import { toasts } from '../../stores/toasts.svelte'
   import Button from '../ui/Button.svelte'
+  import { relativeTime } from '../../relative-time'
   import NoteComposer from './NoteComposer.svelte'
 
   interface Props {
-    notes: readonly ReviewNote[]
+    notes?: readonly ReviewNote[]
+    /** Reviewers' comments from the request (variant `pr-comment`): no reply, resolve, edit or delete. */
+    prComments?: readonly ReviewPrComment[]
     /** Names each note's line; for notes that are not shown under their line. */
     showLine?: boolean
   }
 
-  let { notes, showLine = false }: Props = $props()
+  let { notes = [], prComments = [], showLine = false }: Props = $props()
 
   let editing = $state<string | null>(null)
+  let sendingId = $state<string | null>(null)
+  let sendError = $state<string | null>(null)
+
+  async function sendComment(comment: ReviewPrComment): Promise<void> {
+    sendingId = comment.id
+    sendError = null
+    const error = await review.sendPrComment(comment)
+    sendingId = null
+    if (error) sendError = messageFor(error)
+  }
 
   async function remove(note: ReviewNote): Promise<void> {
     const error = await review.deleteNote(note.id)
@@ -68,4 +82,51 @@
       {/if}
     </li>
   {/each}
+  {#each prComments as comment (comment.id)}
+    <li
+      class="rounded-control border border-accent/45 bg-surface-panel p-2 text-sm text-text"
+      data-pr-comment={comment.status}
+      data-line-gone={comment.lineGone ? '' : undefined}
+    >
+      <p class="m-0 mb-1 flex flex-wrap items-center gap-x-2 text-xs text-text-muted">
+        <span class="font-semibold text-text" data-comment-author>{comment.author}</span>
+        <span data-comment-on>on {comment.tag}</span>
+        <span data-comment-time>{relativeTime(comment.createdAt)}</span>
+        {#if showLine || comment.lineGone}
+          <span class="font-mono" data-note-line>line {comment.line} ({comment.side})</span>
+        {/if}
+      </p>
+      <p class="m-0 break-words whitespace-pre-wrap" data-comment-body>{comment.body}</p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        {#if comment.status === 'sent'}
+          <span
+            class="rounded-control border border-border-strong px-1.5 text-xs font-semibold text-text-muted"
+            data-comment-sent>Sent</span
+          >
+        {/if}
+        {#if comment.editedSinceSent}
+          <span
+            class="rounded-control border border-attention/60 bg-attention/10 px-1.5 text-xs font-semibold text-attention-text"
+            data-comment-edited>Edited since sent</span
+          >
+        {/if}
+        {#if comment.changedSince}
+          <span
+            class="rounded-control border border-attention/60 bg-attention/10 px-1.5 text-xs font-semibold text-attention-text"
+            data-comment-changed>Changed since this comment</span
+          >
+        {/if}
+        {#if !comment.isOwn}
+          <Button
+            ariaLabel="Send comment from {comment.author} to brain"
+            busy={sendingId === comment.id}
+            onclick={() => void sendComment(comment)}>Send to brain</Button
+          >
+        {/if}
+      </div>
+    </li>
+  {/each}
+  {#if sendError !== null}
+    <li data-comment-error><ErrorText message={sendError} /></li>
+  {/if}
 </ul>

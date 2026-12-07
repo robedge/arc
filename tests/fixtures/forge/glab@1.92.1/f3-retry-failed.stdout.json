@@ -1,0 +1,72 @@
+{
+  "id": 18687757386,
+  "status": "pending",
+  "stage": "test",
+  "name": "fail",
+  "ref": "refs/merge-requests/1/head",
+  "tag": false,
+  "coverage": null,
+  "allow_failure": false,
+  "created_at": "2026-12-06T04:21:43.031Z",
+  "started_at": null,
+  "finished_at": null,
+  "erased_at": null,
+  "duration": null,
+  "queued_duration": 0.138171528,
+  "user": {
+    "id": 1,
+    "username": "scratch-owner",
+    "name": "Scratch Owner",
+    "state": "active"
+  },
+  "commit": {
+    "id": "907ba8cca87f84de01a4b503544d3a51dc1eff2c",
+    "short_id": "907ba8cc",
+    "created_at": "2026-12-05T22:20:28.000-06:00",
+    "parent_ids": ["6c6aa442fbe5009a2a8634bde78311fa0d33b254"],
+    "title": "change",
+    "message": "change\n",
+    "author_name": "scratch",
+    "author_email": "scratch@example.com",
+    "authored_date": "2026-12-05T22:19:57.000-06:00",
+    "committer_name": "scratch",
+    "committer_email": "scratch@example.com",
+    "committed_date": "2026-12-05T22:20:28.000-06:00",
+    "trailers": {},
+    "extended_trailers": {},
+    "web_url": "https://gitlab.com/scratch-owner/arc-forge-scratch/-/commit/907ba8cca87f84de01a4b503544d3a51dc1eff2c"
+  },
+  "pipeline": {
+    "id": 3159472885,
+    "iid": 4,
+    "project_id": 89928074,
+    "sha": "907ba8cca87f84de01a4b503544d3a51dc1eff2c",
+    "ref": "refs/merge-requests/1/head",
+    "status": "running",
+    "source": "merge_request_event",
+    "created_at": "2026-12-06T04:20:31.620Z",
+    "updated_at": "2026-12-06T04:20:32.276Z",
+    "web_url": "https://gitlab.com/scratch-owner/arc-forge-scratch/-/pipelines/3159472885"
+  },
+  "web_url": "https://gitlab.com/scratch-owner/arc-forge-scratch/-/jobs/18687757386",
+  "project": {
+    "ci_job_token_scope_enabled": false
+  },
+  "artifacts": [],
+  "runner": null,
+  "runner_manager": {
+    "id": 175827729,
+    "version": "19.7.0~pre.242.gef597434",
+    "revision": "ef597434",
+    "platform": "linux",
+    "architecture": "amd64",
+    "created_at": "2026-12-04T14:29:31.623Z",
+    "contacted_at": "2026-12-06T04:21:43.114Z",
+    "ip_address": "10.218.11.50",
+    "status": "online",
+    "job_execution_status": "active"
+  },
+  "artifacts_expire_at": null,
+  "archived": false,
+  "tag_list": []
+}

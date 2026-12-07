@@ -56,6 +56,22 @@
           : withUnifiedNotes(rows, wanted).placed
     return own.filter((n) => !placed.has(anchorKey(n.side, n.line)))
   })
+  /** Reviewers' comments whose line is not in this file's diff now (or not placed under a line): top of the file. */
+  const loosePrComments = $derived.by(() => {
+    if (!noteContext) return []
+    const own = review.prComments.filter(
+      (c) => c.projectId === noteContext.projectId && c.path === noteContext.path
+    )
+    if (own.length === 0 || diff === null) return own.filter((c) => c.lineGone)
+    const wanted = new Set(own.filter((c) => !c.lineGone).map((c) => anchorKey(c.side, c.line)))
+    const placed =
+      diff.kind !== 'text'
+        ? new Set<string>()
+        : split
+          ? withSplitNotes(splitRows, wanted).placed
+          : withUnifiedNotes(rows, wanted).placed
+    return own.filter((c) => c.lineGone || !placed.has(anchorKey(c.side, c.line)))
+  })
   let undoWorkers = $state<string[] | null>(null)
 
   async function startUndo(): Promise<void> {
@@ -125,6 +141,14 @@
         Notes on lines not shown in this diff
       </h3>
       <NoteThread notes={looseNotes} showLine />
+    </section>
+  {/if}
+  {#if loosePrComments.length > 0}
+    <section class="shrink-0 border-b border-border p-3" data-loose-pr-comments>
+      <h3 class="m-0 mb-2 text-xs font-semibold tracking-label text-text-muted uppercase">
+        Comments on lines not shown in this diff
+      </h3>
+      <NoteThread prComments={loosePrComments} showLine />
     </section>
   {/if}
   {#if review.diffError}

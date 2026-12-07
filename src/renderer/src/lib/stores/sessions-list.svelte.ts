@@ -5,6 +5,10 @@ class SessionsListStore {
 
   /** Pending requests that are with the user, per group (all groups, not only loaded ones). */
   attentionByGroup = $state.raw<Record<string, number>>({})
+  /** Groups with a failed check on an open request (all groups, not only loaded ones). */
+  failedChecksGroups = $state.raw<string[]>([])
+  /** The last failed-checks flag seen per session, to refetch only when a push changes it. */
+  private seenFailed = new Map<string, boolean>()
   /** The last count seen per session, to refetch only when a push changes it. */
   private seenCounts = new Map<string, number>()
 
@@ -12,10 +16,17 @@ class SessionsListStore {
     return (this.attentionByGroup[groupId] ?? 0) > 0
   }
 
+  /** Any session of the group has a failed check on an open request (the sidebar's red dot). */
+  hasFailedChecks(groupId: string): boolean {
+    return this.failedChecksGroups.includes(groupId)
+  }
+
   /** Startup (and every change): `sessions:attention-summary` is the source of truth. */
   async loadAttention(): Promise<void> {
     const res = await window.arc.invoke('sessions:attention-summary', {})
-    if (res.ok) this.attentionByGroup = res.data.byGroup
+    if (!res.ok) return
+    this.attentionByGroup = res.data.byGroup
+    this.failedChecksGroups = res.data.failedChecksGroups
   }
 
   /** `session:attention` for ANY session. */
@@ -27,6 +38,13 @@ class SessionsListStore {
     const known = this.seenCounts.get(sessionId)
     this.seenCounts.set(sessionId, count)
     if (known === count || (known === undefined && count === 0)) return
+    void this.loadAttention()
+  }
+
+  private noteFailed(sessionId: string, failed: boolean): void {
+    const known = this.seenFailed.get(sessionId)
+    this.seenFailed.set(sessionId, failed)
+    if (known === failed || (known === undefined && !failed)) return
     void this.loadAttention()
   }
 
@@ -58,6 +76,7 @@ class SessionsListStore {
   /** A `session:summary` push upserts the row in its group and re-sorts newest first. */
   applySummary(e: { groupId: string; summary: SessionSummary }): void {
     this.noteCount(e.summary.id, e.summary.attentionCount)
+    this.noteFailed(e.summary.id, e.summary.failedChecks === true)
     // Only groups already loaded are tracked; the list loads fresh when its tab opens.
     if (!(e.groupId in this.byGroup)) return
     this.upsert({ ...e.summary, groupId: e.groupId })

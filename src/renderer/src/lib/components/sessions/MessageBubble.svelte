@@ -52,6 +52,7 @@
   </p>
 {:else}
   <div
+    data-message-id={message.id}
     data-message-role={message.role}
     data-message-state={message.state}
     data-error-notice={errorNotice ? '' : undefined}

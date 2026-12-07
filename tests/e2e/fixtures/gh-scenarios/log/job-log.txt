@@ -1,0 +1,39 @@
+2026-12-06T04:19:05.7438650Z Current runner version: '2.338.2'
+2026-12-06T04:19:05.7468698Z ##[group]Runner Image Provisioner
+2026-12-06T04:19:05.7469732Z Hosted Compute Agent
+2026-12-06T04:19:05.7470651Z Version: 20261111.635
+2026-12-06T04:19:05.7471472Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-06T04:19:05.7472375Z Build Date: 2026-11-11T01:49:01Z
+2026-12-06T04:19:05.7473401Z Worker ID: {bb9ce319-2167-47c3-831f-b800bee6e7d9}
+2026-12-06T04:19:05.7474354Z Region: eastus2
+2026-12-06T04:19:05.7475244Z Cloud: Azure
+2026-12-06T04:19:05.7475933Z ##[endgroup]
+2026-12-06T04:19:05.7477421Z ##[group]Operating System
+2026-12-06T04:19:05.7478548Z Ubuntu
+2026-12-06T04:19:05.7479231Z 26.04.1
+2026-12-06T04:19:05.7479990Z LTS
+2026-12-06T04:19:05.7480652Z ##[endgroup]
+2026-12-06T04:19:05.7481395Z ##[group]Runner Image
+2026-12-06T04:19:05.7482255Z Image: ubuntu-26.04
+2026-12-06T04:19:05.7483008Z Version: 20261129.15.1
+2026-12-06T04:19:05.7484915Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-06T04:19:05.7486728Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-06T04:19:05.7487620Z ##[endgroup]
+2026-12-06T04:19:05.7488932Z ##[group]GITHUB_TOKEN Permissions
+2026-12-06T04:19:05.7490847Z Contents: read
+2026-12-06T04:19:05.7491393Z Metadata: read
+2026-12-06T04:19:05.7491918Z Packages: read
+2026-12-06T04:19:05.7492403Z ##[endgroup]
+2026-12-06T04:19:05.7494148Z Secret source: Actions
+2026-12-06T04:19:05.7494970Z Cache mode: write
+2026-12-06T04:19:05.7495763Z Prepare workflow directory
+2026-12-06T04:19:05.7867679Z Prepare all required actions
+2026-12-06T04:19:05.8006014Z Complete job name: fail
+2026-12-06T04:19:05.9091881Z ##[group]Run echo "ERROR: something"
+2026-12-06T04:19:05.9092468Z [36;1mecho "ERROR: something"[0m
+2026-12-06T04:19:05.9093005Z [36;1mexit 1[0m
+2026-12-06T04:19:05.9394898Z shell: /usr/bin/bash -e {0}
+2026-12-06T04:19:05.9395619Z ##[endgroup]
+2026-12-06T04:19:05.9562665Z ERROR: something
+2026-12-06T04:19:05.9578378Z ##[error]Process completed with exit code 1.
+2026-12-06T04:19:05.9734379Z Cleaning up orphan processes

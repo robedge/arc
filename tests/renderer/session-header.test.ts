@@ -214,7 +214,8 @@ it('Enter saves a rename; Escape cancels', async () => {
   let input = screen.getByLabelText('Session name')
   await fireEvent.input(input, { target: { value: 'Discarded' } })
   await fireEvent.keyDown(input, { key: 'Escape' })
-  expect(invoke).not.toHaveBeenCalled()
+  // Opening the session already asked the watcher and the request list; the rename saved nothing.
+  expect(invoke.mock.calls.map((c) => c[0])).not.toContain('sessions:rename')
   expect(screen.getByText('Old name')).toBeTruthy()
 
   await fireEvent.click(screen.getByRole('button', { name: 'Rename session' }))

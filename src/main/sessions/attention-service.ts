@@ -148,6 +148,8 @@ export interface AttentionServiceDeps {
   attentionRepo: Pick<AttentionRepo, 'countPendingEscalatedByGroup'>
   branchQuestionsRepo: Pick<BranchQuestionsRepo, 'countPending' | 'countPendingByGroup'>
   sessionsRepo: Pick<SessionsRepo, 'getById'>
+  /** Groups with a failed check on an open request, for the sidebar's red dot. */
+  failedChecksGroups?: () => string[]
   workerOf: (workerId: string) => Pick<WorkerRow, 'number' | 'slug' | 'dependsOnJson'> | undefined
   emit: <E extends 'session:attention'>(event: E, payload: IpcEvents[E]) => void
   /** A request is with the user (called on every change; the notification service dedupes by id). */
@@ -224,13 +226,13 @@ export class AttentionService {
     return this.deps.sessions.answerBranchQuestion(questionId, choice)
   }
 
-  summary(): { byGroup: Record<string, number> } {
+  summary(): { byGroup: Record<string, number>; failedChecksGroups: string[] } {
     const byGroup = { ...this.deps.attentionRepo.countPendingEscalatedByGroup() }
     for (const [groupId, n] of Object.entries(
       this.deps.branchQuestionsRepo.countPendingByGroup()
     )) {
       byGroup[groupId] = (byGroup[groupId] ?? 0) + n
     }
-    return { byGroup }
+    return { byGroup, failedChecksGroups: this.deps.failedChecksGroups?.() ?? [] }
   }
 }

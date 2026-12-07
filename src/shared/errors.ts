@@ -39,6 +39,10 @@ export const ERROR_CODES = [
   'NO_REMOTE',
   'WAITING_FOR_CHECKOUT',
   'PUSH_FAILED',
+  /** The host refused to open a pull or merge request; `details.reason` is its message. */
+  'FORGE_REJECTED',
+  /** `forge:log` for a check the host gives Arc no log for (an outside service, a job that has not run, a log that cannot be read). */
+  'LOG_UNAVAILABLE',
   'PLUGIN_FAILED',
   'PLUGIN_BUSY',
   'NOTE_NOT_FOUND',
@@ -63,7 +67,7 @@ export interface ErrorDetails {
   count?: number
   /**
    * Why a request was refused or failed, text the UI can show: a sentence (`workers:continue`), or git's own
-   * trimmed stderr for `PUSH_FAILED`, the CLI's own message for `PLUGIN_FAILED`.
+   * trimmed stderr for `PUSH_FAILED`, the CLI's own message for `PLUGIN_FAILED`, the host's message for `FORGE_REJECTED` (a refused create or rerun).
    */
   reason?: string
   /** Where a failed write was aimed (a folder path), for `IO_FAILED` and `KNOWLEDGE_ROOT_MISSING` on Accept. */

@@ -54,6 +54,7 @@ let invoke: ReturnType<typeof mockArc>
 
 function setup(): void {
   invoke = mockArc((channel, request) => {
+    if (channel === 'forge:list') return { ok: true, data: [] }
     if (channel === 'review:get') return { ok: true, data: { sessionId: 's1', repos } }
     if (channel === 'review:file') {
       const req = request as { path: string; showAnyway?: boolean }
@@ -117,10 +118,11 @@ function push(e: ReturnType<typeof event>): void {
 beforeEach(() => {
   review.reset()
   activeSession.close()
-  activeSession.setSnapshot(snapshot())
   repos = repo([file('a.ts'), file('b.ts')])
   diffs = {}
+  // Before the snapshot: opening a session also reads its pull requests (spec 017).
   setup()
+  activeSession.setSnapshot(snapshot())
 })
 afterEach(() => {
   vi.useRealTimers()

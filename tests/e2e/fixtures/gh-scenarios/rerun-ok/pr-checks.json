@@ -1,0 +1,29 @@
+[
+  {
+    "bucket": "fail",
+    "completedAt": "2026-12-05T10:02:10Z",
+    "link": "https://github.com/arc-test/api/actions/runs/1001/job/2001",
+    "name": "build",
+    "startedAt": "2026-12-05T10:00:00Z",
+    "state": "FAILURE",
+    "workflow": "ci"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-05T10:02:10Z",
+    "link": "https://github.com/arc-test/api/actions/runs/1001/job/2002",
+    "name": "lint",
+    "startedAt": "2026-12-05T10:00:00Z",
+    "state": "SUCCESS",
+    "workflow": "ci"
+  },
+  {
+    "bucket": "fail",
+    "completedAt": "2026-12-05T10:02:10Z",
+    "link": "https://github.com/arc-test/api/actions/runs/1001/job/2003",
+    "name": "test",
+    "startedAt": "2026-12-05T10:00:00Z",
+    "state": "FAILURE",
+    "workflow": "ci"
+  }
+]

@@ -2,6 +2,7 @@ import type { AppServices } from '../../app/app-services'
 import { registerAttachmentHandlers } from './attachments'
 import { registerAgentLoadHandlers } from './agent-load'
 import { registerAppHandlers, type AppHost } from './app'
+import { registerForgeHandlers } from './forge'
 import { registerGroupHandlers, registerProjectHandlers } from './groups'
 import { registerKnowledgeHandlers } from './knowledge'
 import { registerKnowledgeSuggestionHandlers } from './knowledge-suggestions'
@@ -31,6 +32,7 @@ export function registerAllHandlers(services: AppServices, host: AppHost): void 
   registerUsageHandlers(services)
   registerSessionHandlers(services)
   registerReviewHandlers(services)
+  registerForgeHandlers(services)
   registerWorkerHandlers(services)
   registerVoiceHandlers(services)
 }

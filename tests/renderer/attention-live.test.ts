@@ -186,7 +186,7 @@ it('a worker card that is not in an attention state opens its terminal instead',
 it('shows an amber dot for groups with pending requests and follows pushes', async () => {
   invoke = mockArc((channel) =>
     channel === 'sessions:attention-summary'
-      ? { ok: true, data: { byGroup: { g1: 2 } } }
+      ? { ok: true, data: { byGroup: { g1: 2 }, failedChecksGroups: [] } }
       : { ok: true, data: [] }
   )
   render(GroupSidebar)
@@ -203,7 +203,7 @@ it('shows an amber dot for groups with pending requests and follows pushes', asy
   // another session in group g2 raises a request: the summary is refetched
   invoke = mockArc((channel) =>
     channel === 'sessions:attention-summary'
-      ? { ok: true, data: { byGroup: { g1: 2, g2: 1 } } }
+      ? { ok: true, data: { byGroup: { g1: 2, g2: 1 }, failedChecksGroups: [] } }
       : { ok: true, data: [] }
   )
   sessionsList.applyAttention({ sessionId: 'x', count: 1 })
@@ -212,7 +212,7 @@ it('shows an amber dot for groups with pending requests and follows pushes', asy
   )
 
   // session:summary with a changed count also refetches
-  invoke = mockArc(() => ({ ok: true, data: { byGroup: {} } }))
+  invoke = mockArc(() => ({ ok: true, data: { byGroup: {}, failedChecksGroups: [] } }))
   sessionsList.byGroup = { g2: [] }
   sessionsList.applySummary({
     groupId: 'g2',

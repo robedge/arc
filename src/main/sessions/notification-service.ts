@@ -4,13 +4,48 @@ import type { AttentionNotice } from './attention-service'
 export const NOTIFICATION_TITLE = 'Needs attention'
 export const NOTIFICATION_BODY_MAX = 120
 
+/** What a click on a notification opens: a request that needs attention, or a session's PRs panel. */
+export type NoticeTarget =
+  | { kind: 'attention'; sessionId: string; groupId: string; requestId: string }
+  | { kind: 'prs'; sessionId: string; groupId?: string }
+
+/**
+ * One notification: its own title and body, and a key. A key is shown at most once while Arc runs, and never
+ * when Arc was in front at the time.
+ */
+export interface Notice {
+  title: string
+  body: string
+  key: string
+  target: NoticeTarget
+}
+
 /** A pending notification as `globalThis.__e2e.notifications` records it. */
 export interface E2eNotification {
   title: string
   body: string
   sessionId: string
-  requestId: string
+  key: string
 }
+
+/** The notice of a request that needs the user (title "Needs attention", one per request id). */
+export function attentionNotice(notice: AttentionNotice): Notice {
+  return {
+    title: NOTIFICATION_TITLE,
+    body: notificationBody(notice.from, notice.text),
+    key: notice.requestId,
+    target: {
+      kind: 'attention',
+      sessionId: notice.sessionId,
+      groupId: notice.groupId,
+      requestId: notice.requestId
+    }
+  }
+}
+
+type OpenChannel = 'session:open-attention' | 'session:open-prs'
+
+type PendingOpen = { [C in OpenChannel]: { channel: C; payload: IpcEvents[C] } }[OpenChannel]
 
 /**
  * E2E hook, installed only when HARNESS_E2E=1 (no real Notification is ever shown):
@@ -33,7 +68,7 @@ export interface NotifiableWindow {
   restore(): void
   webContents: {
     isLoading(): boolean
-    send(channel: 'session:open-attention', payload: IpcEvents['session:open-attention']): void
+    send<C extends OpenChannel>(channel: C, payload: IpcEvents[C]): void
     once(event: 'did-finish-load', listener: () => void): void
   }
 }
@@ -63,16 +98,17 @@ export function notificationBody(from: string, text: string): string {
 }
 
 /**
- * Shows a macOS notification for a request that reaches the user while Arc is in the background.
- * One notification per request id. A click brings the window forward and tells the renderer to open
- * the request; when the renderer is still loading (a recreated window) the navigation waits for it.
+ * Shows a macOS notification that reaches the user while Arc is in the background: a request that needs
+ * attention, or the checks of a pull request that finished. One notification per key. A click brings the
+ * window forward and tells the renderer what to open; when the renderer is still loading (a recreated
+ * window) the navigation waits for it.
  */
 export class NotificationService {
   private readonly notified = new Set<string>()
   private readonly isE2e: boolean
   private readonly hook: NotificationE2eHook | null
   private readonly clickHandlers: (() => void)[] = []
-  private pending: IpcEvents['session:open-attention'] | null = null
+  private pending: PendingOpen | null = null
 
   constructor(private readonly deps: NotificationServiceDeps) {
     this.isE2e = deps.env['HARNESS_E2E'] === '1'
@@ -91,20 +127,14 @@ export class NotificationService {
     }
   }
 
-  notify(notice: AttentionNotice): void {
-    if (this.notified.has(notice.requestId)) return
-    this.notified.add(notice.requestId)
+  notify(notice: Notice): void {
+    if (this.notified.has(notice.key)) return
+    this.notified.add(notice.key)
     if (this.isFocused()) return
-    const title = NOTIFICATION_TITLE
-    const body = notificationBody(notice.from, notice.text)
-    const open = (): void => this.open(notice.sessionId, notice.groupId, notice.requestId)
+    const { title, body, target } = notice
+    const open = (): void => this.open(target)
     if (this.hook) {
-      this.hook.notifications.push({
-        title,
-        body,
-        sessionId: notice.sessionId,
-        requestId: notice.requestId
-      })
+      this.hook.notifications.push({ title, body, sessionId: target.sessionId, key: notice.key })
       this.clickHandlers[this.hook.notifications.length - 1] = open
       return
     }
@@ -119,23 +149,47 @@ export class NotificationService {
     return this.deps.isAppFocused()
   }
 
-  private open(sessionId: string, groupId: string, requestId: string): void {
+  private open(target: NoticeTarget): void {
     const { window, created } = this.deps.ensureWindow()
     if (window.isMinimized()) window.restore()
     window.show()
     window.focus()
-    const payload = { sessionId, groupId, requestId }
+    const pending: PendingOpen =
+      target.kind === 'attention'
+        ? {
+            channel: 'session:open-attention',
+            payload: {
+              sessionId: target.sessionId,
+              groupId: target.groupId,
+              requestId: target.requestId
+            }
+          }
+        : {
+            channel: 'session:open-prs',
+            payload: {
+              sessionId: target.sessionId,
+              ...(target.groupId !== undefined ? { groupId: target.groupId } : {})
+            }
+          }
     if (created || window.webContents.isLoading()) {
-      this.pending = payload
+      this.pending = pending
       window.webContents.once('did-finish-load', () => this.flush(window))
       return
     }
-    window.webContents.send('session:open-attention', payload)
+    send(window, pending)
   }
 
   private flush(window: NotifiableWindow): void {
-    const payload = this.pending
+    const pending = this.pending
     this.pending = null
-    if (payload) window.webContents.send('session:open-attention', payload)
+    if (pending) send(window, pending)
+  }
+}
+
+function send(window: NotifiableWindow, pending: PendingOpen): void {
+  if (pending.channel === 'session:open-attention') {
+    window.webContents.send(pending.channel, pending.payload)
+  } else {
+    window.webContents.send(pending.channel, pending.payload)
   }
 }

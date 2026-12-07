@@ -171,3 +171,65 @@ it('shows a Nova panel sample with the name and Idle state', () => {
   expect(sample.querySelector('[data-nova-state="idle"]')?.textContent?.trim()).toBe('Idle')
   expect(sample.querySelector('img')).toBeTruthy()
 })
+
+it('shows the Open request button states and the dialog samples', async () => {
+  render(DesignPreview)
+  const ready = document.querySelector('[data-pr-open="p-ready"]') as HTMLElement
+  expect(within(ready).getByRole('button', { name: 'Open pull request' })).toBeTruthy()
+  const gitlab = document.querySelector('[data-pr-open="p-ready-gl"]') as HTMLElement
+  expect(within(gitlab).getByRole('button', { name: 'Open merge request' })).toBeTruthy()
+  const waiting = document.querySelector('[data-pr-open="p-not-pushed"]') as HTMLElement
+  expect(waiting.textContent).toContain('Push the branch first')
+  await fireEvent.click(screen.getByRole('button', { name: 'Open request dialog, host refused' }))
+  const dialog = screen.getByRole('dialog', { name: 'Open pull request' })
+  expect(within(dialog).getByRole('alert').textContent).toContain('already exists')
+  expect(dialog.querySelector('[data-request-command]')?.textContent).toContain('gh pr create')
+})
+
+it('shows the Open request dialog while the brain drafts and after the template was used', async () => {
+  render(DesignPreview)
+  await fireEvent.click(screen.getByRole('button', { name: 'Open request dialog, drafting' }))
+  let dialog = screen.getByRole('dialog', { name: 'Open pull request' })
+  expect((within(dialog).getByLabelText('Title') as HTMLInputElement).placeholder).toBe(
+    'The brain is drafting…'
+  )
+  await fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+  await fireEvent.click(screen.getByRole('button', { name: 'Open request dialog, template used' }))
+  dialog = screen.getByRole('dialog', { name: 'Open pull request' })
+  expect(dialog.querySelector('[data-draft-note]')).toBeTruthy()
+})
+
+it('shows the PRs chip in each state and the panel rows with mixed checks', async () => {
+  render(DesignPreview)
+  const chips = [
+    ...document.querySelectorAll<HTMLElement>('[data-preview-prs-chips] [data-prs-chip]')
+  ]
+  expect(chips.map((c) => c.getAttribute('data-state'))).toEqual([
+    'passed',
+    'running',
+    'failed',
+    'none',
+    'passed'
+  ])
+  expect(chips.filter((c) => c.querySelector('[data-prs-comment-marker]'))).toHaveLength(1)
+  const comments = document.querySelector('[data-preview-pr-comments]') as HTMLElement
+  expect(comments.querySelectorAll('[data-pr-comment]')).toHaveLength(5)
+  expect(comments.querySelector('[data-comment-sent]')).toBeTruthy()
+  expect(comments.querySelector('[data-comment-edited]')).toBeTruthy()
+  expect(comments.querySelector('[data-comment-changed]')).toBeTruthy()
+  const rows = document.querySelector('[data-preview-prs-rows]') as HTMLElement
+  const states = [...rows.querySelectorAll('[data-check-state]')].map((e) => e.textContent?.trim())
+  expect(states).toEqual(
+    expect.arrayContaining(['Passed', 'Failed', 'Running', 'Waiting', 'Cancelled', 'Skipped'])
+  )
+  expect(within(rows).getByText('MR !7')).toBeTruthy()
+  expect(rows.querySelector('[data-no-jobs]')).toBeTruthy()
+  const logs = document.querySelector('[data-preview-check-logs]') as HTMLElement
+  const sample = (name: string): HTMLElement =>
+    logs.querySelector(`[data-preview-check-log="${name}"]`) as HTMLElement
+  expect(sample('short').querySelector('[data-log-marked]')?.textContent).toContain('Error')
+  expect(sample('long').textContent).toContain('Showing the last 500 of 1200 lines')
+  expect(sample('unavailable').textContent).toContain('Log not available in Arc')
+  await fireEvent.click(screen.getByRole('button', { name: 'Open pull requests panel' }))
+  expect(screen.getByRole('dialog', { name: 'Pull requests' })).toBeTruthy()
+})

@@ -76,12 +76,22 @@
           class="hud-row min-w-0 flex-1"
         >
           <span class="truncate">{group.name}</span>
+          {#if sessionsList.hasFailedChecks(group.id)}
+            <span
+              role="img"
+              aria-label="Checks failed"
+              data-failed-checks-dot
+              class="ml-auto size-2 shrink-0 rounded-full bg-danger"
+            ></span>
+          {/if}
           {#if sessionsList.hasAttention(group.id)}
             <span
               role="img"
               aria-label="Needs attention"
               data-attention-dot
-              class="ml-auto size-2 shrink-0 rounded-full bg-attention shadow-[var(--shadow-glow-attention)]"
+              class="{sessionsList.hasFailedChecks(group.id)
+                ? ''
+                : 'ml-auto '}size-2 shrink-0 rounded-full bg-attention shadow-[var(--shadow-glow-attention)]"
             ></span>
           {/if}
         </button>

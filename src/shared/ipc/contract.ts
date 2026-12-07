@@ -1,9 +1,21 @@
 import { z } from 'zod'
 import type {
+  CheckLog,
+  ForgeCreatePreview,
+  ForgeDraftChunk,
+  ForgeDraftDone,
+  ForgeDraftText,
+  ForgeHostStatus,
+  ForgeProjectStatus,
+  RequestView,
+  SessionRequests
+} from '../types/forge'
+import type {
   ReviewFileDiff,
   ReviewNote,
   ReviewPushPreview,
   ReviewPushResult,
+  ReviewRequestSummary,
   ReviewSnapshot,
   ReviewUndoPreview
 } from '../types/review'
@@ -325,6 +337,65 @@ export const channelSchemas = {
       showAnyway: z.boolean().optional()
     })
     .strict(),
+  // Pull and merge requests (spec 017). The renderer never supplies an address: `forge:open-external` names a stored request.
+  'forge:status': z.object({ sessionId: z.string() }).strict(),
+  'forge:recheck-auth': z.object({ host: z.enum(['github', 'gitlab']) }).strict(),
+  'forge:open-external': z.object({ requestId: z.string().min(1) }).strict(),
+  'forge:branches': z.object({ sessionId: z.string(), projectId: z.string() }).strict(),
+  'forge:draft-template': z.object({ sessionId: z.string(), projectId: z.string() }).strict(),
+  // The brain drafts the title and description; chunks come back as `forge:draft-chunk` and `forge:draft-done`.
+  'forge:draft-start': z.object({ sessionId: z.string(), projectId: z.string() }).strict(),
+  'forge:draft-cancel': z.object({ draftId: z.string().min(1) }).strict(),
+  'forge:create-preview': z
+    .object({
+      sessionId: z.string(),
+      projectId: z.string(),
+      base: z.string().min(1).max(250),
+      title: z.string().max(256),
+      draft: z.boolean()
+    })
+    .strict(),
+  // Opens a request on the host: only the user's click on Open sends `confirm: true`.
+  'forge:create': z
+    .object({
+      sessionId: z.string(),
+      projectId: z.string(),
+      base: z.string().min(1).max(250),
+      title: z.string().trim().min(1).max(256),
+      body: z.string().max(60_000),
+      draft: z.boolean(),
+      confirm: z.literal(true)
+    })
+    .strict(),
+  // The session's requests and their checks (spec 017). `forge:refresh` reads the host now; `forge:watch` names the session on screen.
+  'forge:list': z.object({ sessionId: z.string() }).strict(),
+  'forge:refresh': z.object({ sessionId: z.string() }).strict(),
+  'forge:watch': z.object({ sessionId: z.string().nullable() }).strict(),
+  // A check's log is fetched when the user opens it and never stored. `full: false` is the last 500 lines.
+  'forge:log': z.object({ checkId: z.string().min(1), full: z.boolean() }).strict(),
+  // Starts a check, or every failed check of a request, again: only the user's click on Rerun sends this.
+  'forge:rerun': z
+    .object({
+      requestId: z.string().min(1),
+      checkId: z.union([z.literal('failed'), z.string().min(1)])
+    })
+    .strict(),
+  // One failed check as a message to the brain: ids only, the log is read in the main process (spec 017, 2.6).
+  'forge:send-check': z
+    .object({
+      sessionId: z.string().min(1),
+      requestId: z.string().min(1),
+      checkId: z.string().min(1)
+    })
+    .strict(),
+  // Reviewers' comments as a message to the brain: ids only, the text comes from what Arc stored (spec 017, 2.3). No `commentIds` means every comment not sent yet and not the user's own.
+  'forge:send-comments': z
+    .object({
+      sessionId: z.string().min(1),
+      requestId: z.string().min(1),
+      commentIds: z.array(z.string().min(1)).min(1).max(200).optional()
+    })
+    .strict(),
   // `token` comes from a `needsDirtyChoice` result of `sessions:open`. A missing choice for a dirty repo counts as 'cancel'.
   'sessions:resolve-dirty': z
     .object({
@@ -513,8 +584,8 @@ export interface ChannelResponses {
   'settings:get': AppSettings
   'settings:set': AppSettings
   'sessions:list': SessionSummary[]
-  /** Pending requests with the user per group, for the sidebar dots at startup. */
-  'sessions:attention-summary': { byGroup: Record<string, number> }
+  /** Pending requests with the user per group, and the groups with a failed check on an open request, for the sidebar dots. */
+  'sessions:attention-summary': { byGroup: Record<string, number>; failedChecksGroups: string[] }
   'attention:answer': void
   'sessions:create': CreateSessionResult
   /** The snapshot, or `needsDirtyChoice` when a repo with unsaved changes is not on the session branch yet; nothing is switched until `sessions:resolve-dirty`. */
@@ -559,6 +630,38 @@ export interface ChannelResponses {
   'review:note-delete': void
   /** Posts every draft as one conversation message and marks them sent. Errors `SESSION_NOT_FOUND`, `VALIDATION_FAILED` (no drafts), `CLI_UNAVAILABLE`. */
   'review:send-notes': { messageId: number; count: number }
+  /** Per repository of the session: its host and whether the user is signed in to it (spec 017). `unsupported` for another host or no remote. */
+  'forge:status': ForgeProjectStatus[]
+  /** "Check again": forgets what is known about the host's sign-in and asks the CLI again. */
+  'forge:recheck-auth': ForgeHostStatus
+  /** Opens a stored request's address in the browser (the renderer sends an id, never an address). Error `VALIDATION_FAILED` for an unknown request. */
+  'forge:open-external': void
+  /** Remote branches of a repository for the Into list, the branch the session started from first. Errors `SESSION_NOT_FOUND`. */
+  'forge:branches': string[]
+  /** The title and description the Open dialog starts with: the first request and the commit subjects, plus the Related line. Errors `SESSION_NOT_FOUND`. */
+  'forge:draft-template': ForgeDraftText
+  /** Starts drafting and returns at once; the draft arrives as `forge:draft-chunk` events and ends with `forge:draft-done`. One draft per repository of a session: a new one cancels the old. Errors `SESSION_NOT_FOUND`. */
+  'forge:draft-start': { draftId: string }
+  /** Stops a draft (the dialog closed): its process is killed and no further events are sent. */
+  'forge:draft-cancel': void
+  /** The exact command Open will run. Errors `SESSION_NOT_FOUND`, `FORGE_REJECTED` (unsupported repository), `VALIDATION_FAILED`. */
+  'forge:create-preview': ForgeCreatePreview
+  /** Opens the request (`confirm: true` only) and stores it. Errors `SESSION_NOT_FOUND`, `VALIDATION_FAILED`, `FORGE_REJECTED` (`details.reason` is the host's message). */
+  'forge:create': ReviewRequestSummary
+  /** The session's requests with their checks, oldest first, from what Arc stored (no host call); empty for a session without requests. */
+  'forge:list': RequestView[]
+  /** Reads the session's open and draft requests from the host now, and returns when the read ended. Pushes `session:requests` when something changed. */
+  'forge:refresh': void
+  /** The session the renderer shows (null for none). Its requests are read every minute instead of every five, and at once when it is named. */
+  'forge:watch': void
+  /** The check's log, cleaned, opened at the first error. Errors `LOG_UNAVAILABLE` (an outside check, a job without a log, a host that would not give it), `VALIDATION_FAILED` for an unknown check. */
+  'forge:log': CheckLog
+  /** Starts the check (or `'failed'`: every failed check of the request) again and marks it Running at once. Errors `VALIDATION_FAILED` (unknown request or check), `FORGE_REJECTED` (`details.reason` is the host's message, or "No failed checks to rerun."). */
+  'forge:rerun': void
+  /** Sends the failed check's name and the log around its error to the brain as one ordinary user message; `messageId` is that message. Errors `VALIDATION_FAILED` (unknown request or check, or the check has not failed), `LOG_UNAVAILABLE`, `SESSION_NOT_FOUND`. */
+  'forge:send-check': { messageId: number }
+  /** Sends the named comments (or every comment not sent yet and not the user's own) of a request to the brain as one ordinary user message, marks them Sent once it is stored, and pushes `session:requests`. `messageId` is that message. Errors `VALIDATION_FAILED` (unknown request, a comment that is not the request's, or nothing to send), `SESSION_NOT_FOUND`. */
+  'forge:send-comments': { messageId: number }
   'sessions:resolve-dirty': ResolveDirtyResult
   /** `not-open` when the question is gone or answered; `failed` re-opens it with the reason (the card shows it). */
   'sessions:answer-branch-question': AnswerBranchQuestionResult
@@ -740,6 +843,10 @@ export interface IpcEvents {
   }
   /** A notification was clicked: select the session and open the dialog (first `requestId` if given). */
   'session:open-attention': { sessionId: string; groupId?: string; requestId?: string }
+  /** A pull request notification was clicked: select the session and open its PRs panel. */
+  'session:open-prs': { sessionId: string; groupId?: string }
+  /** A session's requests or their checks changed: the full list (spec 017). Not part of the `seq` stream. */
+  'session:requests': SessionRequests
   /**
    * A session's waiting knowledge suggestions changed: the full list, newest first. Never raises a
    * notification and is not part of the attention count.
@@ -752,6 +859,10 @@ export interface IpcEvents {
   'usage:session-changed': SessionUsage
   /** Usage was recorded (any session or the plan check): refetch the report. At most once per 5 s. */
   'usage:changed': Record<string, never>
+  /** The brain wrote more of a draft title or description (spec 017); the text appends to the field. */
+  'forge:draft-chunk': ForgeDraftChunk
+  /** A draft ended: with the template when the brain's draft was not used. */
+  'forge:draft-done': ForgeDraftDone
   /** The plan meters or notices changed: the full snapshot. */
   'plan:changed': PlanSnapshot
   /** A voice model download moved (at most one push per 250 ms per model, and the last state always goes out). */
@@ -838,11 +949,15 @@ const eventFlags = {
   'session:worker-changed': true,
   'usage:session-changed': true,
   'usage:changed': true,
+  'forge:draft-chunk': true,
+  'forge:draft-done': true,
   'plan:changed': true,
   'session:review-changed': true,
   'worker:terminal': true,
   'session:attention': true,
   'session:open-attention': true,
+  'session:open-prs': true,
+  'session:requests': true,
   'session:knowledge-suggestions': true,
   'voice:model-progress': true,
   'voice:partial': true,

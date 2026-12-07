@@ -44,7 +44,7 @@ export interface CreateNoteInput {
 /** Posts a visible user message to the session's brain; `SessionService.sendMessage`. */
 export type SendMessage = (sessionId: string, text: string) => Promise<{ messageId: number }>
 
-const truncate = (text: string): string =>
+export const truncate = (text: string): string =>
   text.length > MAX_LINE_TEXT_CHARS ? text.slice(0, MAX_LINE_TEXT_CHARS) : text
 
 function checkedBody(body: string): string {
@@ -61,9 +61,39 @@ const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0)
  * The text of the lines a file's hunks show, by number on each side. Context lines are on both sides;
  * `null` when the file has no text diff (binary, too large) or is no longer a changed file.
  */
-interface AnchorLines {
+export interface AnchorLines {
   old: Map<number, string>
   new: Map<number, string>
+}
+
+/**
+ * The lines of one file's current diff by side, `null` when the diff has no text, `'missing'` when the path is
+ * not a changed file of the project. Shared by the notes' staleness and the pull request comments' (spec 017).
+ */
+export async function fileAnchors(
+  reviewService: Pick<ReviewService, 'getFile'>,
+  sessionId: string,
+  projectId: string,
+  path: string
+): Promise<AnchorLines | null | 'missing'> {
+  let diff
+  try {
+    diff = await reviewService.getFile(sessionId, projectId, path, true)
+  } catch (error: unknown) {
+    if (error instanceof AppErrorException && error.code === 'REVIEW_FILE_NOT_FOUND') {
+      return 'missing'
+    }
+    throw error
+  }
+  if (diff.kind !== 'text') return null
+  const lines: AnchorLines = { old: new Map(), new: new Map() }
+  for (const hunk of diff.hunks) {
+    for (const line of hunk.lines) {
+      if (line.kind !== 'add' && line.oldNo !== undefined) lines.old.set(line.oldNo, line.text)
+      if (line.kind !== 'del' && line.newNo !== undefined) lines.new.set(line.newNo, line.text)
+    }
+  }
+  return lines
 }
 
 /**
@@ -200,33 +230,12 @@ export class NotesService {
     return new AppErrorException(now === undefined ? 'NOTE_NOT_FOUND' : 'NOT_DRAFT')
   }
 
-  /**
-   * The lines of one file's current diff by side, `null` when the diff has no text, `'missing'` when the
-   * path is not a changed file of the project.
-   */
-  private async anchorsOf(
+  private anchorsOf(
     sessionId: string,
     projectId: string,
     path: string
   ): Promise<AnchorLines | null | 'missing'> {
-    let diff
-    try {
-      diff = await this.deps.reviewService.getFile(sessionId, projectId, path, true)
-    } catch (error: unknown) {
-      if (error instanceof AppErrorException && error.code === 'REVIEW_FILE_NOT_FOUND') {
-        return 'missing'
-      }
-      throw error
-    }
-    if (diff.kind !== 'text') return null
-    const lines: AnchorLines = { old: new Map(), new: new Map() }
-    for (const hunk of diff.hunks) {
-      for (const line of hunk.lines) {
-        if (line.kind !== 'add' && line.oldNo !== undefined) lines.old.set(line.oldNo, line.text)
-        if (line.kind !== 'del' && line.newNo !== undefined) lines.new.set(line.newNo, line.text)
-      }
-    }
-    return lines
+    return fileAnchors(this.deps.reviewService, sessionId, projectId, path)
   }
 
   /** Ids of the notes whose anchor is gone, checking each file that has notes once. */

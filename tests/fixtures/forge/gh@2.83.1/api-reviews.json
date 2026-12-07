@@ -1,0 +1,86 @@
+[
+  {
+    "id": 5986391264,
+    "node_id": "PRR_kwDODKw3uc8AAAABZNEU4A",
+    "user": {
+      "login": "person-1[bot]",
+      "id": 101,
+      "node_id": "BOT_kgDOCnlnWA",
+      "avatar_url": "https://avatars.example.com/101",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/person-1%5Bbot%5D",
+      "html_url": "https://github.com/apps/person-1",
+      "followers_url": "https://api.github.com/users/person-1%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/person-1%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/person-1%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/person-1%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/person-1%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/person-1%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/person-1%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/person-1%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/person-1%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "<!-- ccr-overview-v2 -->\n\n### 🟡 Changes recommended\n\nThe tests lack coverage confirming that a null linkedBranch response without --name preserves the original empty-branch-name error.\n\n<details open>\n<summary><strong>1 open issue</strong></summary>\n\n- <picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-dark.svg\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-light.svg\"><img src=\"https://github.githubassets.com/static/images/icons/copilot-code-review/low-v2-light.png\" alt=\"Low severity\" width=\"62\" height=\"18\" align=\"texttop\"></picture> [Add test for empty-name fallback on null branch response](https://github.com/cli/cli/pull/15111#discussion_r4637568826) · New\n</details>\n\n<details>\n<summary><strong>What changed in this PR</strong></summary>\n\nImproves the `gh issue develop` error for an empty branch-creation result, addressing #14946 without adding an API lookup.\n\n**Changes:**\n- When a nonempty `--name` is supplied, reports that the branch may already exist in the target repository.\n- Preserves the original error when no name is supplied.\n- Updates the existing test to use a null `linkedBranch` response and assert the new diagnostic.\n\n| File | Description |\r\n| ---- | ----------- |\r\n| `pkg/​cmd/​issue/​develop/​develop.go` | Adds the name-specific error message. |\r\n| `pkg/​cmd/​issue/​develop/​develop_test.go` | Updates the response fixture and expected error. |\n</details>\n\n<sub>Review effort: Balanced</sub>",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/cli/cli/pull/15111#pullrequestreview-5986391264",
+    "pull_request_url": "https://api.github.com/repos/cli/cli/pulls/15111",
+    "author_association": "CONTRIBUTOR",
+    "is_copilot_code_review": true,
+    "copilot_code_review_effort": "balanced",
+    "_links": {
+      "html": {
+        "href": "https://github.com/cli/cli/pull/15111#pullrequestreview-5986391264"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/15111"
+      }
+    },
+    "submitted_at": "2026-11-20T01:57:03Z",
+    "commit_id": "f743d7887596cc6870ee6721439ee8ee6b7edaca"
+  },
+  {
+    "id": 5986400033,
+    "node_id": "PRR_kwDODKw3uc8AAAABZNE3IQ",
+    "user": {
+      "login": "person-8",
+      "id": 102,
+      "node_id": "MDQ6VXNlcjIwNTAxNzI1",
+      "avatar_url": "https://avatars.example.com/102",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/person-8",
+      "html_url": "https://github.com/person-8",
+      "followers_url": "https://api.github.com/users/person-8/followers",
+      "following_url": "https://api.github.com/users/person-8/following{/other_user}",
+      "gists_url": "https://api.github.com/users/person-8/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/person-8/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/person-8/subscriptions",
+      "organizations_url": "https://api.github.com/users/person-8/orgs",
+      "repos_url": "https://api.github.com/users/person-8/repos",
+      "events_url": "https://api.github.com/users/person-8/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/person-8/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "",
+    "state": "COMMENTED",
+    "html_url": "https://github.com/cli/cli/pull/15111#pullrequestreview-5986400033",
+    "pull_request_url": "https://api.github.com/repos/cli/cli/pulls/15111",
+    "author_association": "NONE",
+    "is_copilot_code_review": false,
+    "copilot_code_review_effort": null,
+    "_links": {
+      "html": {
+        "href": "https://github.com/cli/cli/pull/15111#pullrequestreview-5986400033"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/15111"
+      }
+    },
+    "submitted_at": "2026-11-20T01:58:16Z",
+    "commit_id": "0a4c026604c7ea2d24c447e246900b0c004b5757"
+  }
+]

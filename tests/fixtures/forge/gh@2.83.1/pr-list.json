@@ -1,0 +1,97 @@
+[
+  {
+    "author": {
+      "id": "MDQ6VXNlcjg3Nzc3Nzc=",
+      "is_bot": false,
+      "login": "person-7",
+      "name": ""
+    },
+    "baseRefName": "trunk",
+    "closedAt": null,
+    "headRefName": "fix/15092-skill-update-resolution-errors",
+    "headRefOid": "9282fb6060aed5bc4820e8f7eb3f4a1cbd9e9fa7",
+    "isDraft": true,
+    "mergedAt": null,
+    "number": 15270,
+    "state": "OPEN",
+    "title": "fix(skills): fail update when repository resolution fails",
+    "updatedAt": "2026-12-06T03:00:14Z",
+    "url": "https://github.com/cli/cli/pull/15270"
+  },
+  {
+    "author": {
+      "id": "MDQ6VXNlcjQ3Mzk0MjAw",
+      "is_bot": false,
+      "login": "person-6",
+      "name": "person-6"
+    },
+    "baseRefName": "bagtoad/ma-08-owner-bindings",
+    "closedAt": null,
+    "headRefName": "bagtoad/ma-09-scoped-ssh",
+    "headRefOid": "f331803f0d0815d7e46860411254b9be4803a7b5",
+    "isDraft": false,
+    "mergedAt": null,
+    "number": 15268,
+    "state": "OPEN",
+    "title": "Add opt-in scoped SSH routing (`--ssh-host` inside `[includeIf]`) and `gh auth git-ssh`",
+    "updatedAt": "2026-12-06T00:48:24Z",
+    "url": "https://github.com/cli/cli/pull/15268"
+  },
+  {
+    "author": {
+      "id": "MDQ6VXNlcjQ3Mzk0MjAw",
+      "is_bot": false,
+      "login": "person-6",
+      "name": "person-6"
+    },
+    "baseRefName": "bagtoad/ma-07-reset-edit-attribution",
+    "closedAt": null,
+    "headRefName": "bagtoad/ma-08-owner-bindings",
+    "headRefOid": "405f27dd40e1ff953b083dfd69f99e706902a4a0",
+    "isDraft": false,
+    "mergedAt": null,
+    "number": 15267,
+    "state": "OPEN",
+    "title": "Add opt-in owner-based identity bindings (`gh auth use --owner`)",
+    "updatedAt": "2026-12-05T21:47:06Z",
+    "url": "https://github.com/cli/cli/pull/15267"
+  },
+  {
+    "author": {
+      "id": "MDQ6VXNlcjQ3Mzk0MjAw",
+      "is_bot": false,
+      "login": "person-6",
+      "name": "person-6"
+    },
+    "baseRefName": "bagtoad/ma-06-explain-and-docs",
+    "closedAt": null,
+    "headRefName": "bagtoad/ma-07-reset-edit-attribution",
+    "headRefOid": "522db80bc3abf7df54a0dc9ed46caa234d212bf6",
+    "isDraft": false,
+    "mergedAt": null,
+    "number": 15266,
+    "state": "OPEN",
+    "title": "Add `gh auth identity edit`, `reset`, and opt-in per-identity Git attribution",
+    "updatedAt": "2026-12-05T19:29:59Z",
+    "url": "https://github.com/cli/cli/pull/15266"
+  },
+  {
+    "author": {
+      "id": "MDQ6VXNlcjQ3Mzk0MjAw",
+      "is_bot": false,
+      "login": "person-6",
+      "name": "person-6"
+    },
+    "baseRefName": "bagtoad/ma-05-auth-use-cmd",
+    "closedAt": null,
+    "headRefName": "bagtoad/ma-06-explain-and-docs",
+    "headRefOid": "cb96575b4aed120b9da445df0f60cf8ef8c175ea",
+    "isDraft": false,
+    "mergedAt": null,
+    "number": 15257,
+    "state": "OPEN",
+    "title": "Add `gh auth use --explain` and `gh help multi-account` topic",
+    "updatedAt": "2026-12-05T17:40:35Z",
+    "url": "https://github.com/cli/cli/pull/15257"
+  }
+]

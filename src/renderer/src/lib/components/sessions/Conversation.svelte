@@ -6,6 +6,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
   import { activeSession } from '../../stores/active-session.svelte'
+  import { pullRequests } from '../../stores/pull-requests.svelte'
   import Panel from '../ui/Panel.svelte'
   import Button from '../ui/Button.svelte'
   import type { Snippet } from 'svelte'
@@ -125,6 +126,20 @@
       sizes.disconnect()
       changes.disconnect()
     }
+  })
+
+  // A message sent from the PRs panel: scroll to it once it is listed.
+  $effect(() => {
+    const id = pullRequests.revealMessageId
+    void activeSession.messages
+    if (id === null) return
+    void tick().then(() => {
+      const el = scroller?.querySelector<HTMLElement>(`[data-message-id="${id}"]`)
+      if (!el) return
+      el.scrollIntoView?.({ block: 'center' })
+      stuck = false
+      pullRequests.revealMessageId = null
+    })
   })
 
   $effect(() => {

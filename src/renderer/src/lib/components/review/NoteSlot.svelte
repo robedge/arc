@@ -22,6 +22,16 @@
       (n) => n.projectId === projectId && n.path === path && n.side === side && n.line === line
     )
   )
+  const prComments = $derived(
+    review.prComments.filter(
+      (c) =>
+        !c.lineGone &&
+        c.projectId === projectId &&
+        c.path === path &&
+        c.side === side &&
+        c.line === line
+    )
+  )
   const composing = $derived(
     review.composer !== null &&
       review.composer.projectId === projectId &&
@@ -46,8 +56,8 @@
 
 <div class="py-1 pr-3 {className}" bind:this={box} data-note-slot="{side}:{line}">
   <div class="flex w-[36rem] max-w-full flex-col gap-2 font-sans">
-    {#if notes.length > 0}
-      <NoteThread {notes} />
+    {#if notes.length > 0 || prComments.length > 0}
+      <NoteThread {notes} {prComments} />
     {/if}
     {#if composing}
       <NoteComposer

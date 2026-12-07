@@ -1,0 +1,17 @@
+{
+  "auth": "signed-in",
+  "routes": [
+    {
+      "argv": ["api", "projects/*/merge_requests?source_branch*"],
+      "stdout": "mr-list.json"
+    },
+    {
+      "argv": ["api", "projects/*/merge_requests/412"],
+      "stdout": "mr-view.json"
+    },
+    {
+      "argv": ["api", "projects/*/pipelines/*/jobs*", "--paginate"],
+      "stdout": "pipeline-jobs.json"
+    }
+  ]
+}

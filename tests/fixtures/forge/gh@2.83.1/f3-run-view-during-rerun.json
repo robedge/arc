@@ -1,0 +1,68 @@
+{
+  "conclusion": "",
+  "jobs": [
+    {
+      "completedAt": "0001-01-01T00:00:00Z",
+      "conclusion": "",
+      "databaseId": 145949771535,
+      "name": "slow",
+      "startedAt": "2026-12-06T04:19:23Z",
+      "status": "in_progress",
+      "steps": [
+        {
+          "completedAt": "2026-12-06T04:19:25Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-06T04:19:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "0001-01-01T00:00:00Z",
+          "conclusion": "",
+          "name": "Run sleep 90",
+          "number": 2,
+          "startedAt": "2026-12-06T04:19:25Z",
+          "status": "in_progress"
+        }
+      ],
+      "url": "https://github.com/scratch-owner/arc-forge-scratch/actions/runs/47607465525/job/145949771535"
+    },
+    {
+      "completedAt": "2026-12-06T04:17:28Z",
+      "conclusion": "success",
+      "databaseId": 145949772855,
+      "name": "pass",
+      "startedAt": "2026-12-06T04:17:24Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-06T04:17:25Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-06T04:17:25Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-06T04:17:26Z",
+          "conclusion": "success",
+          "name": "Run echo \"all good\"",
+          "number": 2,
+          "startedAt": "2026-12-06T04:17:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-06T04:17:26Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 3,
+          "startedAt": "2026-12-06T04:17:26Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/scratch-owner/arc-forge-scratch/actions/runs/47607465525/job/145949772855"
+    }
+  ],
+  "status": "in_progress"
+}

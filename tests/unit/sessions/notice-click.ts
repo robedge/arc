@@ -1,4 +1,7 @@
-import { NotificationService } from '../../../src/main/sessions/notification-service'
+import {
+  NotificationService,
+  attentionNotice
+} from '../../../src/main/sessions/notification-service'
 import type {
   NotifiableWindow,
   NotificationE2eHook
@@ -38,7 +41,7 @@ export function noticeClicks(): NoticeClicks {
     target
   })
   return {
-    notify: (notice) => service.notify(notice),
+    notify: (notice) => service.notify(attentionNotice(notice)),
     count: () => target.__e2e?.notifications?.length ?? 0,
     click: (index) => {
       target.__e2e?.clickNotification?.(index)

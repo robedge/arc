@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 import {
   NOTIFICATION_BODY_MAX,
   NotificationService,
+  attentionNotice,
   notificationBody
 } from '../../../src/main/sessions/notification-service'
 import type {
+  Notice,
   NotifiableWindow,
   NotificationE2eHook,
   NotificationServiceDeps
@@ -69,12 +71,22 @@ function rig(opts: { focused?: boolean; supported?: boolean; e2e?: boolean } = {
   return { service: new NotificationService(deps), shown, window, e2e, focused }
 }
 
-const notice = (requestId = 'r1'): Parameters<NotificationService['notify']>[0] => ({
-  sessionId: 's1',
-  groupId: 'g1',
-  requestId,
-  from: 'W1 api-retry · via brain',
-  text: 'git push origin arc/fix-order-sync'
+/** A request that needs attention, as `AttentionService` reports it. */
+const notice = (requestId = 'r1'): Notice =>
+  attentionNotice({
+    sessionId: 's1',
+    groupId: 'g1',
+    requestId,
+    from: 'W1 api-retry · via brain',
+    text: 'git push origin arc/fix-order-sync'
+  })
+
+/** The checks of a pull request finished: its own title, body and key. */
+const prNotice = (key = 'p1:checks:abc'): Notice => ({
+  title: 'api PR #412',
+  body: 'api PR #412: 1 check failed',
+  key,
+  target: { kind: 'prs', sessionId: 's2' }
 })
 
 describe('when a notification fires', () => {
@@ -123,7 +135,58 @@ describe('when a notification fires', () => {
   })
 })
 
+describe('a notice carries its own words and key', () => {
+  it('shows the notice title and body, not a fixed title', () => {
+    const r = rig()
+    r.service.notify(prNotice())
+    expect(r.shown).toHaveLength(1)
+    expect(r.shown[0]).toMatchObject({ title: 'api PR #412', body: 'api PR #412: 1 check failed' })
+  })
+
+  it('dedupes on the key: the same key is shown once, another key shows again', () => {
+    const r = rig()
+    r.service.notify(prNotice('p1:checks:abc'))
+    r.service.notify(prNotice('p1:checks:abc'))
+    r.service.notify(prNotice('p1:checks:def'))
+    expect(r.shown).toHaveLength(2)
+  })
+
+  it('does not mix the keys of the two kinds of notice', () => {
+    const r = rig()
+    r.service.notify(notice('r1'))
+    r.service.notify(prNotice('r1:checks:abc'))
+    expect(r.shown.map((n) => n.title)).toEqual(['Needs attention', 'api PR #412'])
+  })
+
+  it('shows none while a window is focused, and not later either', () => {
+    const r = rig({ focused: true })
+    r.service.notify(prNotice())
+    r.focused.value = false
+    r.service.notify(prNotice())
+    expect(r.shown).toHaveLength(0)
+  })
+})
+
 describe('click', () => {
+  it('on a pull request notice focuses the window and sends session:open-prs', () => {
+    const r = rig()
+    r.service.notify(prNotice())
+    r.shown[0]?.click()
+    expect(r.window.current.calls).toEqual(['show', 'focus'])
+    expect(r.window.current.sent).toEqual([['session:open-prs', { sessionId: 's2' }]])
+  })
+
+  it('on a pull request notice waits for the renderer of a recreated window', () => {
+    const r = rig()
+    r.window.current = fakeWindow(true)
+    r.window.created = true
+    r.service.notify(prNotice())
+    r.shown[0]?.click()
+    expect(r.window.current.sent).toEqual([])
+    r.window.current.finishLoad()
+    expect(r.window.current.sent).toEqual([['session:open-prs', { sessionId: 's2' }]])
+  })
+
   it('focuses the window and sends session:open-attention', () => {
     const r = rig()
     r.service.notify(notice())
@@ -175,13 +238,27 @@ describe('E2E stub', () => {
         title: 'Needs attention',
         body: 'W1 api-retry · via brain: git push origin arc/fix-order-sync',
         sessionId: 's1',
-        requestId: 'r2'
+        key: 'r2'
       }
     ])
     expect(r.shown).toHaveLength(0)
     r.e2e.__e2e?.clickNotification?.(0)
     expect(r.window.current.sent).toEqual([
       ['session:open-attention', { sessionId: 's1', groupId: 'g1', requestId: 'r2' }]
+    ])
+  })
+
+  it('records a pull request notice with its key', () => {
+    const r = rig({ e2e: true })
+    r.e2e.__e2e!.forceUnfocused = true
+    r.service.notify(prNotice('p1:checks:abc'))
+    expect(r.e2e.__e2e?.notifications).toEqual([
+      {
+        title: 'api PR #412',
+        body: 'api PR #412: 1 check failed',
+        sessionId: 's2',
+        key: 'p1:checks:abc'
+      }
     ])
   })
 

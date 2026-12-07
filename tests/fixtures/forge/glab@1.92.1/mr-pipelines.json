@@ -1,0 +1,74 @@
+[
+  {
+    "id": 3158024070,
+    "iid": 9,
+    "project_id": 89737520,
+    "sha": "2a29918f84e65214dd0527df2046bf7e188e7f17",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "success",
+    "source": "merge_request_event",
+    "created_at": "2026-12-05T15:31:06.607Z",
+    "updated_at": "2026-12-05T15:41:33.431Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3158024070"
+  },
+  {
+    "id": 3156376886,
+    "iid": 8,
+    "project_id": 89737520,
+    "sha": "4c25b8fb817cc70b428c28791622ccd81aad629b",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "success",
+    "source": "merge_request_event",
+    "created_at": "2026-12-05T02:50:28.788Z",
+    "updated_at": "2026-12-05T03:03:38.476Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3156376886"
+  },
+  {
+    "id": 3156263480,
+    "iid": 7,
+    "project_id": 89737520,
+    "sha": "0df45f3de78c0d3ab9a5ac15a98b9b2aef19116e",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "failed",
+    "source": "merge_request_event",
+    "created_at": "2026-12-05T02:18:13.352Z",
+    "updated_at": "2026-12-05T02:30:37.222Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3156263480"
+  },
+  {
+    "id": 3156196318,
+    "iid": 6,
+    "project_id": 89737520,
+    "sha": "0df45f3de78c0d3ab9a5ac15a98b9b2aef19116e",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "failed",
+    "source": "merge_request_event",
+    "created_at": "2026-12-05T01:56:32.025Z",
+    "updated_at": "2026-12-05T01:56:32.025Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3156196318"
+  },
+  {
+    "id": 3156194420,
+    "iid": 5,
+    "project_id": 89737520,
+    "sha": "0df45f3de78c0d3ab9a5ac15a98b9b2aef19116e",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "failed",
+    "source": "merge_request_event",
+    "created_at": "2026-12-05T01:55:10.677Z",
+    "updated_at": "2026-12-05T01:55:10.677Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3156194420"
+  },
+  {
+    "id": 3156187413,
+    "iid": 4,
+    "project_id": 89737520,
+    "sha": "0df45f3de78c0d3ab9a5ac15a98b9b2aef19116e",
+    "ref": "fix/stack-sync-base-commit",
+    "status": "failed",
+    "source": "push",
+    "created_at": "2026-12-05T01:51:10.305Z",
+    "updated_at": "2026-12-05T01:51:10.305Z",
+    "web_url": "https://gitlab.com/person-4/cli/-/pipelines/3156187413"
+  }
+]

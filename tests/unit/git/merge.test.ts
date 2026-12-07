@@ -196,6 +196,19 @@ describe('MergeGit merging', () => {
     // A base that does not exist falls back to the newest commits.
     expect((await mergeGit.commitsOnBranch(repo, 'gone', merged)).length).toBe(3)
   })
+
+  it('summarises what the session changed with a plain --stat, and says nothing when git cannot', async () => {
+    const { repo, root, head } = await setup()
+    const tip = await mergeGit.sessionTip(repo, BRANCH)
+    const merged = await mergeIn(repo, root, head)
+    await mergeGit.publish(repo, BRANCH, tip.branchTip, merged)
+    const stat = await mergeGit.diffStat(repo, 'dev', merged)
+    expect(stat).toMatch(/retry\.txt\s+\|\s+1 \+/)
+    expect(stat).toMatch(/1 file changed, 1 insertion\(\+\)/)
+    expect(stat.endsWith('\n')).toBe(false)
+    expect(stat).not.toContain('\u001b')
+    expect(await mergeGit.diffStat(repo, 'gone', merged)).toBe('')
+  })
 })
 
 describe('MergeQueue', () => {

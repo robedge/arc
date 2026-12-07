@@ -1,9 +1,11 @@
 import type { AppError } from '@shared/errors'
+import type { ForgeHostId } from '@shared/forge'
 import type {
   ReviewFile,
   ReviewFileDiff,
   ReviewFileSource,
   ReviewNote,
+  ReviewPrComment,
   ReviewPushPreview,
   ReviewPushResult,
   ReviewRepo,
@@ -61,6 +63,9 @@ class ReviewStore {
   workers = $state.raw<string[]>([])
   /** Every note of the session, drafts and sent. */
   notes = $state.raw<ReviewNote[]>([])
+
+  /** Reviewers' line comments from the session's pull and merge requests (spec 017). */
+  prComments = $state.raw<ReviewPrComment[]>([])
   /** Where the new-note composer is open; null when closed. */
   composer = $state<ComposerTarget | null>(null)
   private repoValue = $state(ALL)
@@ -240,6 +245,70 @@ class ReviewStore {
     return res.data
   }
 
+  /** "Check again": the main process asks the host's CLI afresh, then the review shows the new state. */
+  async recheckForge(host: ForgeHostId): Promise<AppError | null> {
+    const res = await window.arc.invoke('forge:recheck-auth', { host })
+    if (!res.ok) return res.error
+    await this.load()
+    return null
+  }
+
+  /** What the Open pull request dialog starts with: the remote branches and the base; the dialog starts the draft. */
+  async openRequestStart(
+    projectId: string
+  ): Promise<{ branches: string[]; baseBranch: string | null; sessionId: string } | AppError> {
+    const sessionId = this.sessionId
+    if (sessionId === null) return { code: 'SESSION_NOT_FOUND' }
+    const branches = await window.arc.invoke('forge:branches', { sessionId, projectId })
+    if (!branches.ok) return branches.error
+    const baseBranch =
+      activeSession.header?.branches.find((b) => b.projectId === projectId)?.baseBranch ?? null
+    return { branches: branches.data, baseBranch, sessionId }
+  }
+
+  /** The exact command Open would run; null when it cannot be previewed. Nothing is created. */
+  async createPreview(
+    projectId: string,
+    base: string,
+    title: string,
+    draft: boolean
+  ): Promise<string | null> {
+    const sessionId = this.sessionId
+    if (sessionId === null) return null
+    const res = await window.arc.invoke('forge:create-preview', {
+      sessionId,
+      projectId,
+      base,
+      title,
+      draft
+    })
+    return res.ok ? res.data.command : null
+  }
+
+  /** Opens the request after the user clicked Open in the dialog; reloads the review so the header shows it. */
+  async createRequest(
+    projectId: string,
+    fields: { base: string; title: string; body: string; draft: boolean }
+  ): Promise<AppError | null> {
+    const sessionId = this.sessionId
+    if (sessionId === null) return { code: 'SESSION_NOT_FOUND' }
+    const res = await window.arc.invoke('forge:create', {
+      sessionId,
+      projectId,
+      ...fields,
+      confirm: true
+    })
+    if (!res.ok) return res.error
+    if (sessionId === this.sessionId) await this.load()
+    return null
+  }
+
+  /** Opens a stored pull or merge request in the browser; the main process holds the address. */
+  async openRequest(requestId: string): Promise<AppError | null> {
+    const res = await window.arc.invoke('forge:open-external', { requestId })
+    return res.ok ? null : res.error
+  }
+
   /** Session files ticked as reviewed, over all repositories; filters do not change it. */
   get reviewedCount(): number {
     return this.repos.reduce((sum, repo) => sum + repo.files.filter((f) => f.reviewed).length, 0)
@@ -369,6 +438,25 @@ class ReviewStore {
     return null
   }
 
+  /** Sends one reviewer comment to the brain; the message goes into the conversation. Null on success. */
+  async sendPrComment(comment: ReviewPrComment): Promise<AppError | null> {
+    const sessionId = this.sessionId
+    if (sessionId === null) return null
+    const res = await window.arc.invoke('forge:send-comments', {
+      sessionId,
+      requestId: comment.requestId,
+      commentIds: [comment.id]
+    })
+    if (!res.ok) return res.error
+    if (sessionId !== this.sessionId) return null
+    this.prComments = this.prComments.map((c) =>
+      c.id === comment.id ? { ...c, status: 'sent' as const, editedSinceSent: false } : c
+    )
+    await this.showSentMessage(sessionId, res.data.messageId)
+    toasts.show('Sent 1 comment to the brain', 'success')
+    return null
+  }
+
   /** The message the notes were sent in goes into the conversation, which is kept mounted behind the review. */
   private async showSentMessage(sessionId: string, messageId: number): Promise<void> {
     const res = await window.arc.invoke('sessions:page-messages', {
@@ -417,6 +505,7 @@ class ReviewStore {
     // A note saved, edited, deleted or sent while this was in flight is newer than the snapshot, which the
     // main process read before it: the local copy already holds the main process's answer for it.
     if (this.notesVersion === notesAtStart) this.notes = res.data.notes ?? []
+    this.prComments = res.data.prComments ?? []
     this.loaded = true
     const sel = this.selected
     if (
@@ -612,6 +701,7 @@ class ReviewStore {
     this.repos = []
     this.workers = []
     this.notes = []
+    this.prComments = []
     this.composer = null
     this.repoValue = ALL
     this.workerValue = ALL

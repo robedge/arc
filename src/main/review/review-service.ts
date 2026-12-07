@@ -17,7 +17,9 @@ import type {
   ReviewFileSource,
   ReviewFileStatus,
   ReviewPush,
+  ReviewPushState,
   ReviewRepo,
+  ReviewRequest,
   ReviewSnapshot,
   ReviewUncommitted,
   ReviewUncommittedFile
@@ -35,6 +37,11 @@ export interface ReviewServiceDeps {
   reviewGit: ReviewGit
   /** Only `chooseRemote` (read-only) is used: whether the repository has a remote to push to. */
   pushGit: Pick<PushGit, 'chooseRemote'>
+  /**
+   * The pull or merge request status of a repository (spec 017). Absent where no forge is wired: the push
+   * state then carries no `request`.
+   */
+  forge?: { requestFor: (row: ReviewableRow, pushed: boolean) => Promise<ReviewRequest> }
   attribution: Attribution
   marksRepo: Pick<ReviewMarksRepo, 'listByProject' | 'mark' | 'unmark'>
   log: ReviewServiceLog
@@ -259,7 +266,7 @@ export class ReviewService {
     row: ReviewableRow,
     tip: string,
     waiting: boolean
-  ): Promise<ReviewPush> {
+  ): Promise<ReviewPushState> {
     if (waiting) return { state: 'waiting' }
     try {
       if (row.pushedAt !== null && row.pushedRemote !== null) {
@@ -276,6 +283,22 @@ export class ReviewService {
         `review: could not read the push state of ${row.projectName}: ${error instanceof Error ? error.message : String(error)}`
       )
       return { state: 'never' }
+    }
+  }
+
+  /** The push state with the repository's request status (spec 017); a failing forge read only drops the latter. */
+  private async pushOf(row: ReviewableRow, tip: string, waiting: boolean): Promise<ReviewPush> {
+    const push = await this.pushStateOf(row, tip, waiting)
+    const { forge } = this.deps
+    if (forge === undefined) return push
+    if (push.state === 'no-remote') return { ...push, request: { status: 'unsupported' } }
+    try {
+      return { ...push, request: await forge.requestFor(row, row.pushedAt !== null) }
+    } catch (error: unknown) {
+      this.deps.log.warn(
+        `review: could not read the request status of ${row.projectName}: ${error instanceof Error ? error.message : String(error)}`
+      )
+      return { ...push, request: { status: 'unsupported' } }
     }
   }
 
@@ -336,7 +359,7 @@ export class ReviewService {
         branch,
         files: this.withMarks(row.id, await this.filesFor(row.sessionId, repo, base, tip)),
         uncommitted: await this.uncommittedSafely(row),
-        push: await this.pushStateOf(row, tip, waiting)
+        push: await this.pushOf(row, tip, waiting)
       }
     } catch (error: unknown) {
       this.deps.log.warn(

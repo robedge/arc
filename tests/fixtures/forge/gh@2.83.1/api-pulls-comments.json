@@ -1,0 +1,158 @@
+[
+  {
+    "url": "https://api.github.com/repos/cli/cli/pulls/comments/4637568826",
+    "pull_request_review_id": 5986391264,
+    "id": 4637568826,
+    "node_id": "PRRC_kwDODKw3uc8AAAABFGuvOg",
+    "diff_hunk": "@@ -576,7 +576,7 @@ func TestDevelopRun(t *testing.T) {\n \t\t\t\t\t\t}),\n \t\t\t\t)\n \t\t\t},\n-\t\t\twantErr: \"failed to create linked branch: API returned empty branch name\",\n+\t\t\twantErr: \"failed to create linked branch: branch \\\"my-branch\\\" may already exist in OWNER/REPO\",",
+    "path": "pkg/cmd/issue/develop/develop_test.go",
+    "commit_id": "0a4c026604c7ea2d24c447e246900b0c004b5757",
+    "original_commit_id": "f743d7887596cc6870ee6721439ee8ee6b7edaca",
+    "user": {
+      "login": "Copilot",
+      "id": 101,
+      "node_id": "BOT_kgDOCnlnWA",
+      "avatar_url": "https://avatars.example.com/101",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Copilot",
+      "html_url": "https://github.com/apps/person-1",
+      "followers_url": "https://api.github.com/users/Copilot/followers",
+      "following_url": "https://api.github.com/users/Copilot/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Copilot/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Copilot/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Copilot/subscriptions",
+      "organizations_url": "https://api.github.com/users/Copilot/orgs",
+      "repos_url": "https://api.github.com/users/Copilot/repos",
+      "events_url": "https://api.github.com/users/Copilot/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Copilot/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "🛑 Requirement: Cover the unnamed empty-result fallback\n\nThe updated test exercises only a nonempty --name, so no test now asserts that a null linkedBranch response without --name retains \"failed to create linked branch: API returned empty branch name\", as promised in the PR description. Add a table case with Name empty and the same null mutation response, omitting the linked-branch lookup stub and asserting the original error.",
+    "created_at": "2026-11-20T01:57:03Z",
+    "updated_at": "2026-11-20T01:57:03Z",
+    "html_url": "https://github.com/cli/cli/pull/15111#discussion_r4637568826",
+    "pull_request_url": "https://api.github.com/repos/cli/cli/pulls/15111",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/comments/4637568826"
+      },
+      "html": {
+        "href": "https://github.com/cli/cli/pull/15111#discussion_r4637568826"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/15111"
+      }
+    },
+    "reactions": {
+      "url": "https://api.github.com/repos/cli/cli/pulls/comments/4637568826/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "start_line": null,
+    "original_start_line": null,
+    "start_side": null,
+    "line": 579,
+    "original_line": 579,
+    "side": "RIGHT",
+    "author_association": "CONTRIBUTOR",
+    "original_position": 23,
+    "position": 22,
+    "subject_type": "line",
+    "is_copilot_code_review": true,
+    "copilot_code_review_severity": "low",
+    "copilot_code_review_sources": [
+      {
+        "kind": "SKILL",
+        "name": "code-review",
+        "path": ".github/skills/code-review/SKILL.md"
+      },
+      {
+        "kind": "CUSTOM_INSTRUCTIONS",
+        "name": "custom instructions",
+        "path": "AGENTS.md"
+      }
+    ]
+  },
+  {
+    "url": "https://api.github.com/repos/cli/cli/pulls/comments/4637576652",
+    "pull_request_review_id": 5986400033,
+    "id": 4637576652,
+    "node_id": "PRRC_kwDODKw3uc8AAAABFGvNzA",
+    "diff_hunk": "@@ -576,7 +576,7 @@ func TestDevelopRun(t *testing.T) {\n \t\t\t\t\t\t}),\n \t\t\t\t)\n \t\t\t},\n-\t\t\twantErr: \"failed to create linked branch: API returned empty branch name\",\n+\t\t\twantErr: \"failed to create linked branch: branch \\\"my-branch\\\" may already exist in OWNER/REPO\",",
+    "path": "pkg/cmd/issue/develop/develop_test.go",
+    "commit_id": "0a4c026604c7ea2d24c447e246900b0c004b5757",
+    "original_commit_id": "f743d7887596cc6870ee6721439ee8ee6b7edaca",
+    "user": {
+      "login": "person-8",
+      "id": 102,
+      "node_id": "MDQ6VXNlcjIwNTAxNzI1",
+      "avatar_url": "https://avatars.example.com/102",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/person-8",
+      "html_url": "https://github.com/person-8",
+      "followers_url": "https://api.github.com/users/person-8/followers",
+      "following_url": "https://api.github.com/users/person-8/following{/other_user}",
+      "gists_url": "https://api.github.com/users/person-8/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/person-8/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/person-8/subscriptions",
+      "organizations_url": "https://api.github.com/users/person-8/orgs",
+      "repos_url": "https://api.github.com/users/person-8/repos",
+      "events_url": "https://api.github.com/users/person-8/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/person-8/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "body": "Added a case without --name that checks the old message, in 0a4c02660.",
+    "created_at": "2026-11-20T01:58:15Z",
+    "updated_at": "2026-11-20T01:58:16Z",
+    "html_url": "https://github.com/cli/cli/pull/15111#discussion_r4637576652",
+    "pull_request_url": "https://api.github.com/repos/cli/cli/pulls/15111",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/comments/4637576652"
+      },
+      "html": {
+        "href": "https://github.com/cli/cli/pull/15111#discussion_r4637576652"
+      },
+      "pull_request": {
+        "href": "https://api.github.com/repos/cli/cli/pulls/15111"
+      }
+    },
+    "reactions": {
+      "url": "https://api.github.com/repos/cli/cli/pulls/comments/4637576652/reactions",
+      "total_count": 0,
+      "+1": 0,
+      "-1": 0,
+      "laugh": 0,
+      "hooray": 0,
+      "confused": 0,
+      "heart": 0,
+      "rocket": 0,
+      "eyes": 0
+    },
+    "start_line": null,
+    "original_start_line": null,
+    "start_side": null,
+    "line": 579,
+    "original_line": 579,
+    "side": "RIGHT",
+    "in_reply_to_id": 4637568826,
+    "author_association": "NONE",
+    "original_position": 23,
+    "position": 22,
+    "subject_type": "line",
+    "is_copilot_code_review": false,
+    "copilot_code_review_severity": null,
+    "copilot_code_review_sources": []
+  }
+]

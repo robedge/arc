@@ -1,0 +1,223 @@
+[
+  {
+    "id": 582242699,
+    "iid": 4656,
+    "target_branch": "main",
+    "source_branch": "person-2/docs-stack-existing-typo",
+    "project_id": 34675721,
+    "title": "docs(stack): fix the spelling of existing in save and amend examples",
+    "state": "opened",
+    "imported": false,
+    "imported_from": "none",
+    "created_at": "2026-12-05T20:35:17.238Z",
+    "updated_at": "2026-12-05T20:37:05.844Z",
+    "upvotes": 0,
+    "downvotes": 0,
+    "author": {
+      "id": 101,
+      "username": "person-2",
+      "name": "person-2",
+      "state": "active",
+      "created_at": null,
+      "avatar_url": "https://avatars.example.com/101",
+      "web_url": "https://gitlab.com/person-2"
+    },
+    "assignee": {
+      "id": 101,
+      "username": "person-2",
+      "name": "person-2",
+      "state": "active",
+      "created_at": null,
+      "avatar_url": "https://avatars.example.com/101",
+      "web_url": "https://gitlab.com/person-2"
+    },
+    "assignees": [
+      {
+        "id": 101,
+        "username": "person-2",
+        "name": "person-2",
+        "state": "active",
+        "created_at": null,
+        "avatar_url": "https://avatars.example.com/101",
+        "web_url": "https://gitlab.com/person-2"
+      }
+    ],
+    "reviewers": [
+      {
+        "id": 102,
+        "username": "GitLabDuo",
+        "name": "GitLabDuo",
+        "state": "active",
+        "created_at": null,
+        "avatar_url": "https://avatars.example.com/102",
+        "web_url": "https://gitlab.com/GitLabDuo"
+      }
+    ],
+    "source_project_id": 45049979,
+    "target_project_id": 34675721,
+    "labels": [
+      "1st contribution",
+      "Community contribution",
+      "documentation",
+      "tw::triaged",
+      "workflow::ready for review"
+    ],
+    "label_details": null,
+    "description": "## What does this MR do?\n\nThe examples for `glab stack save` and `glab stack amend` use the commit message `exisiting file`. This MR corrects the spelling to `existing` in the cobra `Example` strings in `internal/commands/stack/save/stack_save.go` and `stack_amend.go`, and in the matching generated pages `docs/source/stack/save.md` and `docs/source/stack/amend.md`.\n\n## Related issues\n\nNone.\n\n## How has this been tested?\n\n- The change is limited to the example text. The generated pages change in the same way as the Go source, so `make gen-docs` produces the same result.\n- No other occurrences of `exisiting` remain in the repository.\n\nThis change was prepared with AI assistance.",
+    "draft": false,
+    "milestone": null,
+    "merge_when_pipeline_succeeds": false,
+    "detailed_merge_status": "discussions_not_resolved",
+    "merge_user": null,
+    "merged_at": null,
+    "merge_after": null,
+    "prepared_at": "2026-12-05T20:35:19.34Z",
+    "closed_by": null,
+    "closed_at": null,
+    "sha": "a28cf78ab14cc0644ff22466851a303496387dc0",
+    "merge_commit_sha": "",
+    "squash_commit_sha": "",
+    "user_notes_count": 3,
+    "should_remove_source_branch": false,
+    "force_remove_source_branch": true,
+    "allow_collaboration": true,
+    "allow_maintainer_to_push": true,
+    "web_url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4656",
+    "references": {
+      "short": "!4656",
+      "relative": "!4656",
+      "full": "gitlab-org/cli!4656"
+    },
+    "discussion_locked": false,
+    "time_stats": {
+      "human_time_estimate": "",
+      "human_total_time_spent": "",
+      "time_estimate": 0,
+      "total_time_spent": 0
+    },
+    "squash": true,
+    "squash_on_merge": true,
+    "task_completion_status": {
+      "count": 0,
+      "completed_count": 0
+    },
+    "has_conflicts": false,
+    "blocking_discussions_resolved": false,
+    "merged_by": null
+  },
+  {
+    "id": 582239060,
+    "iid": 4655,
+    "target_branch": "main",
+    "source_branch": "feat/1083-issue-note-update",
+    "project_id": 34675721,
+    "title": "feat(issue): add note update subcommand",
+    "state": "opened",
+    "imported": false,
+    "imported_from": "none",
+    "created_at": "2026-12-05T20:24:28.856Z",
+    "updated_at": "2026-12-05T22:51:07.621Z",
+    "upvotes": 0,
+    "downvotes": 0,
+    "author": {
+      "id": 103,
+      "username": "person-9",
+      "name": "person-9",
+      "state": "active",
+      "created_at": null,
+      "avatar_url": "https://avatars.example.com/103",
+      "web_url": "https://gitlab.com/person-9"
+    },
+    "assignee": {
+      "id": 103,
+      "username": "person-9",
+      "name": "person-9",
+      "state": "active",
+      "created_at": null,
+      "avatar_url": "https://avatars.example.com/103",
+      "web_url": "https://gitlab.com/person-9"
+    },
+    "assignees": [
+      {
+        "id": 103,
+        "username": "person-9",
+        "name": "person-9",
+        "state": "active",
+        "created_at": null,
+        "avatar_url": "https://avatars.example.com/103",
+        "web_url": "https://gitlab.com/person-9"
+      }
+    ],
+    "reviewers": [
+      {
+        "id": 102,
+        "username": "GitLabDuo",
+        "name": "GitLabDuo",
+        "state": "active",
+        "created_at": null,
+        "avatar_url": "https://avatars.example.com/102",
+        "web_url": "https://gitlab.com/GitLabDuo"
+      },
+      {
+        "id": 104,
+        "username": "person-6",
+        "name": "person-6",
+        "state": "active",
+        "created_at": null,
+        "avatar_url": "https://avatars.example.com/104",
+        "web_url": "https://gitlab.com/person-6"
+      }
+    ],
+    "source_project_id": 45049979,
+    "target_project_id": 34675721,
+    "labels": [
+      "Community contribution",
+      "documentation",
+      "linked-issue",
+      "tw::triaged",
+      "workflow::ready for review"
+    ],
+    "label_details": null,
+    "description": "## Description\n\nThis MR adds `glab issue note update <issue-id> <note-id>`, which replaces the body of an existing comment on an issue.\n\n- The new body comes from `--message`, an editor at a terminal, or standard input, the same as `glab issue note`.\n- The issue can be given as a number or a URL.\n- The command is marked experimental, like `glab mr note update`.\n- `glab issue note <id>` keeps creating comments as before.\n\n## Related Issues\n\nResolves #1083\n\n## How has this been tested?\n\nTested against GitLab.com on a scratch project, with issue 1 and a comment created by `glab issue note`.\n\nOn `main`:\n\n    $ glab issue note update 1 4405055699 -m \"Corrected comment: the fix is ready.\" -R person-9/issue-repro\n    ERROR\n      accepts 1 arg(s), received 3.\n\nOn this branch:\n\n    $ glab issue note update 1 4405055699 -m \"Corrected comment: the fix is ready.\" -R person-9/issue-repro\n    https://gitlab.com/person-9/issue-repro/-/work_items/1#note_4405055699\n\n    $ glab api projects/person-9%2Fissue-repro/issues/1/notes/4405055699 | jq -r .body\n    Corrected comment: the fix is ready.\n\nThe new body can also be piped, and the issue can be given as a URL:\n\n    $ echo \"Updated from a pipe.\" | glab issue note update 1 4405055699 -R person-9/issue-repro\n    https://gitlab.com/person-9/issue-repro/-/work_items/1#note_4405055699\n\n    $ glab issue note update https://gitlab.com/person-9/issue-repro/-/issues/1 4405055699 -m \"Updated by issue URL.\"\n    https://gitlab.com/person-9/issue-repro/-/work_items/1#note_4405055699\n\nA note that does not exist on the issue fails clearly:\n\n    $ glab issue note update 1 1 -m \"x\" -R person-9/issue-repro\n    ERROR\n      failed to update note 1 on issue #1: 404 Not Found.\n\n`TestUpdate` covers `--message`, a body from standard input, an empty body, and an invalid note ID.\n\n## Checklist\n\n- [x] This merge request meets the [merge request expectations](https://gitlab.com/gitlab-org/cli/-/blob/main/CONTRIBUTING.md#merge-request-expectations): I am the author, it links an agreed issue I am assigned to (unless it is a trivial fix), it is small and focused, it adds tests for new behavior, it shows that it works, I ran `make check`, and I disclosed any AI-generated content.",
+    "draft": false,
+    "milestone": null,
+    "merge_when_pipeline_succeeds": false,
+    "detailed_merge_status": "discussions_not_resolved",
+    "merge_user": null,
+    "merged_at": null,
+    "merge_after": null,
+    "prepared_at": "2026-12-05T20:24:31.115Z",
+    "closed_by": null,
+    "closed_at": null,
+    "sha": "f47285a356995a9daf776668e0942b7b7d2570a8",
+    "merge_commit_sha": "",
+    "squash_commit_sha": "",
+    "user_notes_count": 10,
+    "should_remove_source_branch": false,
+    "force_remove_source_branch": true,
+    "allow_collaboration": true,
+    "allow_maintainer_to_push": true,
+    "web_url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4655",
+    "references": {
+      "short": "!4655",
+      "relative": "!4655",
+      "full": "gitlab-org/cli!4655"
+    },
+    "discussion_locked": false,
+    "time_stats": {
+      "human_time_estimate": "",
+      "human_total_time_spent": "",
+      "time_estimate": 0,
+      "total_time_spent": 0
+    },
+    "squash": true,
+    "squash_on_merge": true,
+    "task_completion_status": {
+      "count": 1,
+      "completed_count": 1
+    },
+    "has_conflicts": false,
+    "blocking_discussions_resolved": false,
+    "merged_by": null
+  }
+]

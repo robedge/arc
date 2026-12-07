@@ -169,7 +169,10 @@ describe('counts include pending branch questions', () => {
     const { sessionId } = await waitingOnApi(rig)
     await until(() => wired.pushes.some((p) => p.requests.some((r) => r.kind === 'branch')))
     expect(wired.pushes.at(-1)?.count).toBe(1)
-    expect(wired.attention.summary()).toEqual({ byGroup: { [rig.rig.groupId]: 1 } })
+    expect(wired.attention.summary()).toEqual({
+      byGroup: { [rig.rig.groupId]: 1 },
+      failedChecksGroups: []
+    })
     const row = rig.rig.service.list(rig.rig.groupId).find((s) => s.id === sessionId)
     expect(row).toMatchObject({ attentionCount: 1, listStatus: 'needs-attention' })
   })
@@ -183,7 +186,7 @@ describe('counts include pending branch questions', () => {
     expect(result).toEqual({ status: 'ok' })
     await until(() => wired.pushes.at(-1)?.requests.length === 0)
     expect(wired.pushes.at(-1)?.count).toBe(0)
-    expect(wired.attention.summary()).toEqual({ byGroup: {} })
+    expect(wired.attention.summary()).toEqual({ byGroup: {}, failedChecksGroups: [] })
     await until(() => rig.rig.deps.workersRepo.get(workerId)?.status !== 'queued')
   })
 
@@ -376,7 +379,10 @@ describe('a relaunch', () => {
       expect(again.list(rig.rig.groupId).find((s) => s.id === sessionId)).toMatchObject({
         attentionCount: 1
       })
-      expect(wired.attention.summary()).toEqual({ byGroup: { [rig.rig.groupId]: 1 } })
+      expect(wired.attention.summary()).toEqual({
+        byGroup: { [rig.rig.groupId]: 1 },
+        failedChecksGroups: []
+      })
       const opened = await again.open(sessionId)
       expect('attention' in opened && opened.attention.map((r) => r.id)).toEqual([questionId])
       expect(rig.rig.deps.workersRepo.get(workerId)).toMatchObject({ status: 'queued' })

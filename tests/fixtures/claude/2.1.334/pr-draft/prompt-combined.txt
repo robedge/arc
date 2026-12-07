@@ -1,0 +1,27 @@
+You write pull request text for a developer. You have no tools and cannot read files; use only the session notes you are given.
+Reply in exactly this form and nothing else:
+Title: <one line, at most 72 characters, imperative, no trailing period>
+<blank line>
+<markdown description: a short summary paragraph, then a "## Changes" bullet list, then a "## Testing" line if the notes mention tests>
+
+--- session notes ---
+Repository: api (base branch: dev, head branch: arc/rate-limit-login)
+
+User requests in this session:
+1. Add rate limiting to the login endpoint so one IP cannot try more than 5 passwords a minute.
+2. Return a 429 with a Retry-After header when the limit is hit, and add tests.
+
+Worker report (worker "limiter", touched api):
+Added a sliding-window limiter in src/middleware/rate-limit.ts keyed by client IP, wired it into POST /auth/login, and returned 429 with Retry-After. Added 6 unit tests in tests/rate-limit.test.ts and one integration test for the 429 path. All 31 tests pass.
+
+Commits (base..tip):
+- Add sliding-window rate limiter middleware
+- Apply rate limiter to POST /auth/login
+- Test the 429 response and Retry-After header
+
+Diff stat:
+ src/middleware/rate-limit.ts  | 58 ++++++++++++++++++++++++++++
+ src/routes/auth.ts            |  6 ++-
+ tests/rate-limit.test.ts      | 74 +++++++++++++++++++++++++++++++++++
+ tests/auth-login.test.ts      | 22 +++++++++++
+ 4 files changed, 159 insertions(+), 1 deletion(-)

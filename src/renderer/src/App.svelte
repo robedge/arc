@@ -19,6 +19,8 @@
   import { workerTerminals } from './lib/stores/worker-terminals.svelte'
   import { sessionsList } from './lib/stores/sessions-list.svelte'
   import { navigateToAttention } from './lib/navigate-attention'
+  import { navigateToPrs } from './lib/navigate-prs'
+  import { pullRequests } from './lib/stores/pull-requests.svelte'
   import GroupSidebar from './lib/components/shell/GroupSidebar.svelte'
   import GroupView from './lib/components/shell/GroupView.svelte'
   import DialogHost from './lib/components/dialogs/DialogHost.svelte'
@@ -106,6 +108,8 @@
     window.arc.on('session:knowledge-suggestions', (e) => knowledgeSuggestions.apply(e))
   )
   $effect(() => window.arc.on('session:open-attention', (e) => void navigateToAttention(e)))
+  $effect(() => window.arc.on('session:requests', (e) => pullRequests.apply(e)))
+  $effect(() => window.arc.on('session:open-prs', (e) => void navigateToPrs(e)))
   $effect(() => window.arc.on('storage:progress', (e) => storage.handleProgress(e)))
   $effect(() => window.arc.on('knowledge:changed', (e) => knowledge.handleChanged(e)))
 </script>
