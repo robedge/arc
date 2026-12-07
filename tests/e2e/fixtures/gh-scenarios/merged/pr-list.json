@@ -1,0 +1,11 @@
+[
+  {
+    "baseRefName": "dev",
+    "headRefOid": "9282fb6060aed5bc4820e8f7eb3f4a1cbd9e9fa7",
+    "isDraft": false,
+    "number": 412,
+    "state": "MERGED",
+    "title": "Fix order sync retries",
+    "url": "https://github.com/arc-test/api/pull/412"
+  }
+]

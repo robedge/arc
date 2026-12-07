@@ -47,6 +47,20 @@ export interface SessionSummary {
   attentionCount: number
   /** Skip all approvals is on for this session (the list shows a marker). */
   skipApprovals: boolean
+  /** Any open or draft request of the session has a failed check (the list shows a red dot). Always set by the main process. */
+  failedChecks?: boolean
+}
+
+/** The session's pull and merge requests as the header chip reads them (spec 017). */
+export interface SessionPrs {
+  /** Open and draft requests; a merged or closed one stops counting. */
+  count: number
+  /** The combined state of their checks: any failed, else any running or waiting, else passed; `none` without checks. */
+  state: 'passed' | 'running' | 'failed' | 'none'
+  /** Reviewers' comments not sent to the brain yet, over the open and draft requests (own comments never count). */
+  newComments: number
+  /** Every comment listed on those requests, own ones included ("3 comments"). Absent only in fixtures; the main process always sets it. */
+  comments?: number
 }
 
 /** One project of a session: the session branch it has, a git project with no branch yet, or read only when it is not a git repository. */
@@ -98,6 +112,8 @@ export interface SessionHeader {
   status: SessionStatus
   createdAt: number
   lastActiveAt: number
+  /** The session's requests and the state of their checks. Always set by the main process. */
+  prs?: SessionPrs
   /** Every project of the session, including git projects with no branch yet (`branchName` null). Pushed again by `session:header` when a branch is created and when a project joins or leaves the group. */
   branches: SessionBranch[]
 }

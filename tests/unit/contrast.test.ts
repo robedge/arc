@@ -205,6 +205,29 @@ describe('Skipping approvals marker (spec 015)', () => {
   })
 })
 
+describe('PRs chip (spec 017)', () => {
+  const chip = readFileSync(
+    join(__dirname, '../../src/renderer/src/lib/components/sessions/PrsChip.svelte'),
+    'utf8'
+  )
+  const style = readFileSync(
+    join(__dirname, '../../src/renderer/src/lib/components/sessions/prs-style.ts'),
+    'utf8'
+  )
+  it('paints its text with text-text and its state icons with success, attention, danger and text-muted', () => {
+    expect(chip).toContain('text-text ')
+    for (const name of ['success', 'attention', 'danger', 'text-muted'])
+      expect(style).toContain(`text: 'text-${name}'`)
+  })
+  it('chip text and every state colour are at least 4.5:1 over the panel and the header bar', () => {
+    for (const bg of [surfaces.panel as Rgba, surfaces.bar as Rgba]) {
+      for (const name of ['text', 'success', 'attention', 'danger', 'text-muted']) {
+        expect(ratio(tok(name), bg)).toBeGreaterThanOrEqual(NORMAL)
+      }
+    }
+  })
+})
+
 /** Every text color the editor's HighlightStyle paints with, as token names. */
 function highlightTokens(): string[] {
   const highlight = themeSource.slice(themeSource.indexOf('HighlightStyle.define'))

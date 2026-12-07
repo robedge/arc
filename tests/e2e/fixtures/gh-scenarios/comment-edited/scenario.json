@@ -1,0 +1,29 @@
+{
+  "auth": "signed-in",
+  "routes": [
+    {
+      "argv": ["pr", "list", "--repo", "*", "--head", "*", "--state", "all", "--json", "*"],
+      "stdout": "pr-list.json"
+    },
+    {
+      "argv": ["pr", "view", "412", "--repo", "*", "--json", "*"],
+      "stdout": "pr-view.json"
+    },
+    {
+      "argv": ["pr", "checks", "412", "--repo", "*", "--json", "*"],
+      "stdout": "pr-checks.json"
+    },
+    {
+      "argv": ["api", "repos/*/pulls/412/comments?per_page=100", "--paginate"],
+      "stdout": "api-pulls-comments.json"
+    },
+    {
+      "argv": ["api", "repos/*/issues/412/comments?per_page=100", "--paginate"],
+      "stdout": "api-issue-comments.json"
+    },
+    {
+      "argv": ["api", "repos/*/pulls/412/reviews?per_page=100", "--paginate"],
+      "stdout": "api-reviews.json"
+    }
+  ]
+}

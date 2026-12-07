@@ -1,0 +1,11 @@
+
+Creating draft merge request for arc/f3-scratch into main in scratch-owner/arc-forge-scratch
+
+Failed to create merge request. Created recovery file: ~/Library/Application Support/glab-cli/recover/scratch-owner/arc-forge-scratch/mr.json
+Run the command again with the '--recover' option to retry.
+          
+   ERROR  
+          
+  Post https://gitlab.com/api/v4/projects/scratch-owner%2Farc-forge-scratch/merge_requests: 409 {message: [Another    
+  open merge request already exists for this source branch: !1]}.                                                     
+

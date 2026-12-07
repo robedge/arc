@@ -1,0 +1,21 @@
+{
+  "recorded": "2026-12-05",
+  "cliVersion": "2.1.334",
+  "model": "claude-haiku-5-5 (registry alias `haiku`, the `fast` tier)",
+  "wallSeconds": 4.43,
+  "durationApiMs": 3940,
+  "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 1512,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 800,
+    "thinking_tokens": 503
+  },
+  "totalCostUsd": 0.000874,
+  "title": "Rate limit POST /auth/login to 5 attempts per IP per minute",
+  "titleLength": 59,
+  "toolsListedInInit": [],
+  "mcpServersInInit": [],
+  "sessionFileWritten": false,
+  "sessionFileCheck": "find ~/.claude/projects -newer <marker> found no file and no folder for the scratch cwd (expected folder name: the cwd with `/` and `.` as `-`)"
+}

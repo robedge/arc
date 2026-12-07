@@ -1,0 +1,83 @@
+[
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:11:48Z",
+    "link": "https://github.com/cli/cli/runs/145258395384",
+    "name": "CodeQL",
+    "startedAt": "2026-12-04T18:11:44Z",
+    "state": "SUCCESS",
+    "workflow": ""
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:16:58Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258060875",
+    "name": "build (macos-latest)",
+    "startedAt": "2026-12-04T18:11:17Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:12:25Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258060725",
+    "name": "integration-tests (macos-latest)",
+    "startedAt": "2026-12-04T18:11:16Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:15:03Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258060716",
+    "name": "integration-tests (windows-latest)",
+    "startedAt": "2026-12-04T18:11:15Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:14:11Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000146/job/145258059528",
+    "name": "CodeQL-Build (go, manual, ./.github/codeql/codeql-config.yml)",
+    "startedAt": "2026-12-04T18:11:14Z",
+    "state": "SUCCESS",
+    "workflow": "Code Scanning"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:14:38Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258061099",
+    "name": "build (ubuntu-latest)",
+    "startedAt": "2026-12-04T18:11:14Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:11:54Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000146/job/145258060250",
+    "name": "CodeQL-Build (actions, none, security-and-quality)",
+    "startedAt": "2026-12-04T18:11:14Z",
+    "state": "SUCCESS",
+    "workflow": "Code Scanning"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:18:22Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258060800",
+    "name": "build (windows-latest)",
+    "startedAt": "2026-12-04T18:11:14Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T18:12:02Z",
+    "link": "https://github.com/cli/cli/actions/runs/47395000203/job/145258060077",
+    "name": "integration-tests (ubuntu-latest)",
+    "startedAt": "2026-12-04T18:11:14Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  }
+]

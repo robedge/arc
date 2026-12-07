@@ -23,6 +23,7 @@ import type {
   SessionMessage,
   SessionMode,
   SessionSnapshot,
+  SessionPrs,
   SessionSummary,
   WorkerDetails,
   AttentionView,
@@ -54,6 +55,12 @@ import type { CommandInfo } from '../../shared/types/commands'
 import { MergeQueue } from '../git/merge-queue'
 import { sweepWorktrees } from '../git/worktree-sweep'
 import type { EventsRepo } from '../db/repositories/events-repo'
+import { failedCheckMessage, requestCommentsMessage } from '../forge/brain-messages'
+import type { CheckService } from '../forge/check-service'
+import type { CommentService } from '../forge/comment-service'
+import { sentCheckText, sentCommentsText } from '../../shared/forge'
+import { failedChecksGroupIds, summarizeRequests } from '../forge/request-summary'
+import type { GroupRequestStore } from '../forge/request-summary'
 import type { GroupsRepo } from '../db/repositories/groups-repo'
 import { MessagesRepo } from '../db/repositories/messages-repo'
 import type { ProjectsRepo } from '../db/repositories/projects-repo'
@@ -112,6 +119,7 @@ import type {
   ReviewNoteSide,
   ReviewPushPreview,
   ReviewPushResult,
+  ReviewPrComment,
   ReviewSnapshot,
   ReviewUndoPreview
 } from '../../shared/types/review'
@@ -157,6 +165,14 @@ export interface SessionServiceDeps {
   branchQuestionsRepo: BranchQuestionsRepo
   /** A branch question opened, was answered or closed; the attention view is refreshed from this. */
   onBranchQuestionsChanged?: ((sessionId: string) => void) | undefined
+  /** Reads a failed check for Send to brain (spec 017); left out (tests), `sendFailedCheck` is refused. */
+  failedChecks?: { failedCheck: CheckService['failedCheck'] } | undefined
+  /** Reads the stored comments of requests for Send to brain and the review (spec 017); left out (tests), `sendRequestComments` is refused and the review has no request comments. */
+  requestComments?: Pick<CommentService, 'prepareSend' | 'markSent' | 'reviewComments'> | undefined
+  /** Reads a session's requests from the host now; called after Push branch so the checks show Running. */
+  refreshRequests?: ((sessionId: string) => void) | undefined
+  /** The stored pull and merge requests, for the header chip and the red dot of the list (spec 017); absent in tests that do not use them. */
+  requests?: GroupRequestStore | undefined
   plansRepo: PlansRepo
   workersRepo: WorkersRepo
   worktreesRepo: WorktreesRepo
@@ -278,7 +294,8 @@ function headerDto(
   branches: SessionBranch[],
   rules: SessionAllowRuleRow[],
   status: ProviderStatusMap,
-  chain: BrainChain
+  chain: BrainChain,
+  prs: SessionPrs
 ): SessionHeader {
   return {
     id: row.id,
@@ -300,6 +317,7 @@ function headerDto(
     status: row.status,
     createdAt: row.createdAt,
     lastActiveAt: row.lastActiveAt,
+    prs,
     branches
   }
 }
@@ -351,7 +369,8 @@ export type GroupChange = { kind: 'projects' } | { kind: 'knowledge' }
 function summaryDto(
   row: SessionRow,
   brainState: BrainState,
-  pendingAttention: number
+  pendingAttention: number,
+  failedChecks: boolean
 ): SessionSummary {
   return {
     id: row.id,
@@ -361,12 +380,13 @@ function summaryDto(
     status: row.status,
     listStatus: deriveListStatus({ sessionStatus: row.status, brainState, pendingAttention }),
     attentionCount: pendingAttention,
-    skipApprovals: row.skipApprovals
+    skipApprovals: row.skipApprovals,
+    failedChecks
   }
 }
 
 function summaryKey(s: SessionSummary): string {
-  return `${s.listStatus}|${s.name}|${s.lastActiveAt}|${s.attentionCount}|${s.skipApprovals}`
+  return `${s.listStatus}|${s.name}|${s.lastActiveAt}|${s.attentionCount}|${s.skipApprovals}|${s.failedChecks}`
 }
 
 /** The IPC-facing sessions service: persistence plus one orchestrator per session that has a brain. */
@@ -492,7 +512,8 @@ export class SessionService {
       row,
       this.orchestrators.get(row.id)?.brainState ?? 'idle',
       this.deps.attentionRepo.countPendingEscalatedBySession(row.id) +
-        this.deps.branchQuestionsRepo.countPending(row.id)
+        this.deps.branchQuestionsRepo.countPending(row.id),
+      this.requestsOf(row.id).failedChecks
     )
   }
 
@@ -756,8 +777,27 @@ export class SessionService {
       {
         limited: this.orchestrators.get(row.id)?.limitedProviders,
         defaultFor: (p) => this.models.defaultFor(p)
-      }
+      },
+      this.requestsOf(row.id).prs
     )
+  }
+
+  /** The session's stored requests as the header and the list read them. */
+  private requestsOf(sessionId: string): ReturnType<typeof summarizeRequests> {
+    return this.deps.requests
+      ? summarizeRequests(this.deps.requests, sessionId)
+      : { prs: { count: 0, state: 'none', newComments: 0, comments: 0 }, failedChecks: false }
+  }
+
+  /** Groups with a failed check on an open request (`sessions:attention-summary`). */
+  failedChecksGroupIds(): string[] {
+    return this.deps.requests ? failedChecksGroupIds(this.deps.requests) : []
+  }
+
+  /** The session's requests or their checks changed (`RequestWatcher`): the header chip and the list dot are pushed again. */
+  requestsChanged(sessionId: string): void {
+    this.pushHeader(sessionId)
+    this.scheduleSummary(sessionId)
   }
 
   /** The user answered the dirty-tree question (`sessions:resolve-dirty`). */
@@ -1186,8 +1226,19 @@ export class SessionService {
     this.requireSession(sessionId)
     return Promise.all([
       this.deps.reviewService.getReview(sessionId),
-      this.deps.notesService.list(sessionId)
-    ]).then(([snapshot, notes]) => ({ ...snapshot, notes }))
+      this.deps.notesService.list(sessionId),
+      this.requestCommentsOf(sessionId)
+    ]).then(([snapshot, notes, prComments]) => ({ ...snapshot, notes, prComments }))
+  }
+
+  /** The line comments of the session's requests; a failure here only leaves them out of the review. */
+  private async requestCommentsOf(sessionId: string): Promise<ReviewPrComment[]> {
+    try {
+      return (await this.deps.requestComments?.reviewComments(sessionId)) ?? []
+    } catch (error: unknown) {
+      this.deps.log.warn('could not read the request comments for the review', error)
+      return []
+    }
   }
 
   /** `review:note-create`. */
@@ -1267,7 +1318,66 @@ export class SessionService {
     this.requireSession(sessionId)
     const outcome = await this.deps.pushService.push(sessionId, projectId)
     this.orchestratorFor(sessionId, null).recordPush(outcome)
+    this.refreshRequestsAfterPush(sessionId)
     return { pushedAt: outcome.pushedAt, remote: outcome.remote, sha: outcome.sha }
+  }
+
+  /** The pushed commits start the request's checks again: read the host now instead of at the next interval. A failure never fails the push. */
+  private refreshRequestsAfterPush(sessionId: string): void {
+    try {
+      this.deps.refreshRequests?.(sessionId)
+    } catch (error: unknown) {
+      this.deps.log.warn('could not refresh the requests after a push', error)
+    }
+  }
+
+  /**
+   * `forge:send-check`: one failed check, with the log around its error, as one ordinary user message (it follows
+   * the session's mode, so Plan-first answers with a plan). Nothing is stored when the log cannot be read.
+   */
+  async sendFailedCheck(
+    sessionId: string,
+    requestId: string,
+    checkId: string
+  ): Promise<{ messageId: number }> {
+    this.requireSession(sessionId)
+    const source = this.deps.failedChecks
+    if (source === undefined) throw new AppErrorException('VALIDATION_FAILED')
+    const input = await source.failedCheck(sessionId, requestId, checkId)
+    const { messageId } = await this.sendMessage(sessionId, failedCheckMessage(input))
+    this.logSessionEvent(
+      sessionId,
+      'check-sent',
+      sentCheckText(input.host, input.number, input.repoName, input.checkName),
+      { repo: input.repoName, host: input.host, number: input.number, check: input.checkName }
+    )
+    return { messageId }
+  }
+
+  /**
+   * `forge:send-comments`: the named comments of a request, or with none named every comment not sent yet and not
+   * the user's own, as one ordinary user message (it follows the session's mode). The comments are marked Sent
+   * only after the message is stored, and the event is logged only then: a message that could not be sent leaves
+   * every comment as it was.
+   */
+  async sendRequestComments(
+    sessionId: string,
+    requestId: string,
+    commentIds?: readonly string[]
+  ): Promise<{ messageId: number }> {
+    this.requireSession(sessionId)
+    const source = this.deps.requestComments
+    if (source === undefined) throw new AppErrorException('VALIDATION_FAILED')
+    const { input, ids } = source.prepareSend(sessionId, requestId, commentIds)
+    const { messageId } = await this.sendMessage(sessionId, requestCommentsMessage(input))
+    source.markSent(sessionId, ids, messageId)
+    this.logSessionEvent(
+      sessionId,
+      'comments-sent',
+      sentCommentsText(input.host, input.number, input.repoName, ids.length),
+      { repo: input.repoName, host: input.host, number: input.number, count: ids.length }
+    )
+    return { messageId }
   }
 
   /** Read-only git; a failure must never fail `sessions:open`, so it counts as 0. */

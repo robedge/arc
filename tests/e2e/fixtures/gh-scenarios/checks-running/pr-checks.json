@@ -1,0 +1,29 @@
+[
+  {
+    "bucket": "pending",
+    "completedAt": "0001-01-01T00:00:00Z",
+    "link": "https://github.com/arc-test/api/actions/runs/1001/job/2001",
+    "name": "build",
+    "startedAt": "2026-12-05T10:00:00Z",
+    "state": "IN_PROGRESS",
+    "workflow": "ci"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-05T10:02:10Z",
+    "link": "https://github.com/arc-test/api/actions/runs/1001/job/2002",
+    "name": "lint",
+    "startedAt": "2026-12-05T10:00:00Z",
+    "state": "SUCCESS",
+    "workflow": "ci"
+  },
+  {
+    "bucket": "pending",
+    "completedAt": "0001-01-01T00:00:00Z",
+    "link": "https://vercel.com/arc-test/api",
+    "name": "preview",
+    "startedAt": "0001-01-01T00:00:00Z",
+    "state": "QUEUED",
+    "workflow": ""
+  }
+]

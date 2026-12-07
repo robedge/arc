@@ -34,6 +34,8 @@
 //                          {"argv"}, then writes an assistant line, a rate_limit_event (FAKE_CLAUDE_RATE_LIMIT, else
 //                          five_hour 0.05 / seven_day 0.28) and a `result` with usage (like plan-check.jsonl) and exits 0.
 //                          FAKE_CLAUDE_PLAN_CHECK=fail exits 1 with no output; `hang` never answers.
+//   pull request draft     `--tools ""` with a system prompt that starts "You write pull request text" (spec 017): streams a
+//                          thinking block and a `Title:` answer; FAKE_CLAUDE_PR_DRAFT=hang|fail|no-title|error picks the failure.
 //   (session run)          argv assertion: the flags must keep the personal configuration safe (spec 007
 //                          section 2.6). `--setting-sources`, if given, is exactly `project`; `--settings`, if
 //                          given, names a JSON file whose only key is `hooks`; `--mcp-config` always comes with
@@ -334,6 +336,135 @@ if (argv[0] === 'plugin' && ['install', 'update', 'uninstall', 'marketplace'].in
 // ---- plan check run (spec 008) ----
 
 log({ argv })
+
+// ---- pull request drafting run (spec 017) ----
+// `-p --tools "" --system-prompt <instruction> --no-session-persistence` with the session notes on stdin, like
+// the real CLI's one-shot call in `pr-draft/argv.json`. FAKE_CLAUDE_PR_DRAFT picks the answer: unset or `ok` streams a
+// thinking block, then `Title: ...` and a description in several text_delta events and a `result` with usage
+// (like `pr-draft/draft-stream.jsonl`); `hang` never answers; `fail` exits 1; `no-title` answers with no title;
+// `error` ends with an error result. FAKE_CLAUDE_PR_DRAFT_DELAY is the pause in ms between text deltas (default 0).
+// The notes read on stdin are logged as {"draftStdin": text} when FAKE_CLAUDE_LOG is set.
+
+if (
+  flagValue('--tools') === '' &&
+  (flagValue('--system-prompt') ?? '').startsWith('You write pull request text')
+) {
+  const missing = [
+    '--no-session-persistence',
+    '--strict-mcp-config',
+    '--disable-slash-commands'
+  ].filter((flag) => !argv.includes(flag))
+  if (missing.length > 0 || flagValue('--setting-sources') !== 'project') {
+    log({ argvViolation: missing })
+    await write(process.stderr, `fake-claude: draft run is missing ${missing.join(', ')}\n`)
+    await exitNow(2)
+  }
+  const mode = env.FAKE_CLAUDE_PR_DRAFT ?? 'ok'
+  if (mode === 'hang') {
+    // A timer keeps the process alive; only a signal ends it.
+    setInterval(() => {}, 1000)
+    await new Promise(() => {})
+  }
+  let notes = ''
+  for await (const chunk of process.stdin) notes += chunk
+  log({ draftStdin: notes })
+  if (mode === 'fail') {
+    await write(process.stderr, 'fake-claude: draft failed\n')
+    await exitNow(1)
+  }
+  const sid = '00000000-0000-4000-8000-000000000002'
+  const model = 'claude-haiku-5-5'
+  const usage = {
+    input_tokens: 2,
+    cache_creation_input_tokens: 1512,
+    cache_read_input_tokens: 0,
+    output_tokens: 800
+  }
+  const parts =
+    mode === 'no-title'
+      ? ['', '\n\n']
+      : [
+          'Ti',
+          'tle: Rate limit POST',
+          ' /auth/login to 5 attempts',
+          ' per IP\n\nAdds a sliding-window',
+          ' rate limiter.\n\n## Changes\n\n- Add the limiter',
+          '\n- Return 429 with Retry-After\n\n## Testing\n\nAll tests pass.'
+        ]
+  const full = parts.join('')
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const event = (e) =>
+    write(
+      process.stdout,
+      JSON.stringify({ type: 'stream_event', event: e, session_id: sid, uuid: randomUUID() }) + '\n'
+    )
+  await write(
+    process.stdout,
+    JSON.stringify({
+      type: 'system',
+      subtype: 'init',
+      session_id: sid,
+      model,
+      tools: [],
+      mcp_servers: []
+    }) + '\n'
+  )
+  await event({
+    type: 'message_start',
+    message: { model, id: 'msg_draft', type: 'message', role: 'assistant', content: [], usage }
+  })
+  await event({
+    type: 'content_block_start',
+    index: 0,
+    content_block: { type: 'thinking', thinking: '', signature: '' }
+  })
+  await event({
+    type: 'content_block_delta',
+    index: 0,
+    delta: { type: 'thinking_delta', thinking: 'Considering the notes: Title and body.' }
+  })
+  await event({ type: 'content_block_stop', index: 0 })
+  await event({ type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } })
+  for (const text of parts) {
+    if (text === '') continue
+    await sleep(Number(env.FAKE_CLAUDE_PR_DRAFT_DELAY ?? 0))
+    await event({ type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text } })
+  }
+  await event({ type: 'content_block_stop', index: 1 })
+  await write(
+    process.stdout,
+    JSON.stringify({
+      type: 'assistant',
+      message: {
+        model,
+        id: 'msg_draft',
+        type: 'message',
+        role: 'assistant',
+        content: [{ type: 'text', text: full }],
+        usage
+      },
+      session_id: sid,
+      uuid: randomUUID()
+    }) + '\n'
+  )
+  await write(
+    process.stdout,
+    JSON.stringify({
+      type: 'result',
+      subtype: mode === 'error' ? 'error_during_execution' : 'success',
+      is_error: mode === 'error',
+      duration_ms: 1,
+      duration_api_ms: 1,
+      num_turns: 1,
+      session_id: sid,
+      total_cost_usd: 0,
+      usage,
+      result: full,
+      uuid: randomUUID()
+    }) + '\n'
+  )
+  await exitNow(0)
+}
 
 if (flagValue('--system-prompt') === '.' && flagValue('--tools') === '') {
   const check = env.FAKE_CLAUDE_PLAN_CHECK

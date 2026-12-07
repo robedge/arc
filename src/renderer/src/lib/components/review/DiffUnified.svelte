@@ -37,6 +37,11 @@
         keys.add(anchorKey(n.side, n.line))
       }
     }
+    for (const c of review.prComments) {
+      if (!c.lineGone && c.projectId === noteContext.projectId && c.path === noteContext.path) {
+        keys.add(anchorKey(c.side, c.line))
+      }
+    }
     const c = review.composer
     if (c && c.projectId === noteContext.projectId && c.path === noteContext.path) {
       keys.add(anchorKey(c.side, c.line))

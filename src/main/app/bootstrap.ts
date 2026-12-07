@@ -302,6 +302,7 @@ export function start(): void {
     win.on('focus', () => {
       built.providerChecks.recheckOnFocus()
       built.codexLimits.onFocus()
+      built.requestWatcher.onFocus()
       built.cursorPlan.onFocus()
       void built.availability.checkOpenGroup()
       // Re-scans the open group's knowledge.
@@ -335,6 +336,7 @@ export function start(): void {
         void services.pluginView.dispose()
         services.usage.dispose()
         services.codexLimits.dispose()
+        services.requestWatcher.dispose()
         services.cursorPlan.dispose()
         void services.knowledgeWatcher.dispose()
       }

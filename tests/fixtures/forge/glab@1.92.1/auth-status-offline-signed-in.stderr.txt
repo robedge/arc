@@ -1,0 +1,13 @@
+gitlab.com
+  x gitlab.com: API call failed: Get "https://gitlab.com/api/v4/user": proxyconnect tcp: dial tcp 127.0.0.1:9: connect: connection refused
+  ✓ Git operations for gitlab.com configured to use ssh protocol.
+  ✓ API calls for gitlab.com are made over https protocol.
+  ✓ REST API Endpoint: https://gitlab.com/api/v4/
+  ✓ GraphQL Endpoint: https://gitlab.com/api/graphql/
+  ✓ Token found: **************************
+          
+   ERROR  
+          
+                                                                                                                      
+  X could not authenticate to one or more of the configured GitLab instances..                                        
+

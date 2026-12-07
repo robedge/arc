@@ -1,0 +1,27 @@
+{
+  "auth": "signed-in",
+  "routes": [
+    {
+      "argv": ["pr", "list", "--repo", "*", "--head", "*", "--state", "all", "--json", "*"],
+      "stdout": "pr-list.json"
+    },
+    {
+      "argv": ["pr", "view", "412", "--repo", "*", "--json", "*"],
+      "stdout": "pr-view.json"
+    },
+    {
+      "argv": ["pr", "checks", "412", "--repo", "*", "--json", "*"],
+      "stdout": "pr-checks.json"
+    },
+    {
+      "argv": ["run", "rerun", "*", "--repo", "*", "--failed"],
+      "stderr": "rerun.stderr.txt",
+      "exit": 1
+    },
+    {
+      "argv": ["run", "rerun", "--job", "*", "--repo", "*"],
+      "stderr": "rerun.stderr.txt",
+      "exit": 1
+    }
+  ]
+}

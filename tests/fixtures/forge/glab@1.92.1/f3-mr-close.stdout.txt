@@ -1,0 +1,3 @@
+- Closing merge request...
+✓ Closed merge request !1.
+https://gitlab.com/scratch-owner/arc-forge-scratch/-/merge_requests/1

@@ -487,3 +487,69 @@ describe('fake-claude plugin changes', () => {
     await r.exited
   })
 })
+
+describe('fake-claude pull request draft', () => {
+  const instruction = 'You write pull request text for a developer.\nReply in exactly this form'
+  const draftArgs = [
+    '-p',
+    '--tools',
+    '',
+    '--strict-mcp-config',
+    '--disable-slash-commands',
+    '--setting-sources',
+    'project',
+    '--system-prompt',
+    instruction,
+    '--no-session-persistence'
+  ]
+
+  it('streams a thinking block, then the title and description as text deltas, then a result', async () => {
+    const r = run(draftArgs)
+    r.child.stdin.end('Repository: api\n')
+    expect((await r.exited).code).toBe(0)
+    interface Delta {
+      type: string
+      text?: string
+      thinking?: string
+    }
+    const events = r.lines() as Array<{ type: string; event?: { type: string; delta?: Delta } }>
+    const deltas = events
+      .filter((o) => o.type === 'stream_event' && o.event?.type === 'content_block_delta')
+      .map((o) => o.event?.delta as Delta)
+    expect(deltas.some((d) => d.type === 'thinking_delta' && (d.thinking ?? '') !== '')).toBe(true)
+    const text = deltas
+      .filter((d) => d.type === 'text_delta')
+      .map((d) => d.text)
+      .join('')
+    expect(text.startsWith('Title: Rate limit POST /auth/login')).toBe(true)
+    expect(text).toContain('\n\n## Changes')
+    const result = events.at(-1) as {
+      type: string
+      is_error: boolean
+      usage: { output_tokens: number }
+    }
+    expect(result).toMatchObject({ type: 'result', is_error: false })
+    expect(result.usage.output_tokens).toBe(800)
+  })
+
+  it('refuses a call that would keep a session', async () => {
+    const r = run(draftArgs.filter((a) => a !== '--no-session-persistence'))
+    r.child.stdin.end('x')
+    expect((await r.exited).code).toBe(2)
+  })
+
+  it('never answers in hang mode, until it is killed', async () => {
+    const r = run(draftArgs, { FAKE_CLAUDE_PR_DRAFT: 'hang' })
+    r.child.stdin.end('x')
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(r.stdout()).toBe('')
+    r.child.kill('SIGKILL')
+    expect((await r.exited).signal).toBe('SIGKILL')
+  })
+
+  it('exits 1 in fail mode', async () => {
+    const r = run(draftArgs, { FAKE_CLAUDE_PR_DRAFT: 'fail' })
+    r.child.stdin.end('x')
+    expect((await r.exited).code).toBe(1)
+  })
+})

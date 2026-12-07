@@ -1,0 +1,57 @@
+[
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-05T14:20:58Z",
+    "description": "",
+    "event": "",
+    "link": "https://socket.dev/dashboard/org/vercel/sbom/638f8ab5-f66b-4bb2-ac05-0803a319d827",
+    "name": "Socket Security: Project Report",
+    "startedAt": "2026-12-05T14:20:51Z",
+    "state": "SUCCESS",
+    "workflow": ""
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-05T14:21:10Z",
+    "description": "",
+    "event": "pull_request_target",
+    "link": "https://github.com/vercel/next.js/actions/runs/47529997439/job/145704810737",
+    "name": "label",
+    "startedAt": "2026-12-05T14:20:47Z",
+    "state": "SUCCESS",
+    "workflow": "Pull Request Auto-Labeler"
+  },
+  {
+    "bucket": "fail",
+    "completedAt": "2026-12-05T14:23:39Z",
+    "description": "",
+    "event": "",
+    "link": "https://vercel.com/vercel/~/security/vulnerabilities?repository=vercel%2Fnext.js&branch=person-4%3Acanary",
+    "name": "Vercel Security Review",
+    "startedAt": "2026-12-05T14:20:47Z",
+    "state": "FAILURE",
+    "workflow": ""
+  },
+  {
+    "bucket": "pending",
+    "completedAt": "0001-01-01T00:00:00Z",
+    "description": "",
+    "event": "",
+    "link": "https://vercel.com/github",
+    "name": "Vercel – Code Owners",
+    "startedAt": "2026-12-05T14:20:45Z",
+    "state": "QUEUED",
+    "workflow": ""
+  },
+  {
+    "bucket": "fail",
+    "completedAt": "0001-01-01T00:00:00Z",
+    "description": "Approval required to run CI for this fork pull request",
+    "event": "",
+    "link": "https://vercel.com/vercel/~/ci/WRzIbzOJazzHLHyfeYHizwag/approve",
+    "name": "Vercel CI",
+    "startedAt": "0001-01-01T00:00:00Z",
+    "state": "FAILURE",
+    "workflow": ""
+  }
+]

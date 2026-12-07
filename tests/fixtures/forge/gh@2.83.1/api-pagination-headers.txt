@@ -1,0 +1,7 @@
+HTTP/2.0 200 OK
+Link: <https://api.github.com/repositories/1/pulls/15111/comments?per_page=1&page=2>; rel="next", <https://api.github.com/repositories/1/pulls/15111/comments?per_page=1&page=2>; rel="last"
+X-Ratelimit-Limit: 5000
+X-Ratelimit-Remaining: 4954
+X-Ratelimit-Resource: core
+Cache-Control: private, max-age=60, s-maxage=60
+Etag: "<etag>"

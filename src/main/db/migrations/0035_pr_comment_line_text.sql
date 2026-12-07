@@ -1,0 +1,1 @@
+ALTER TABLE `pr_comments` ADD `line_text` text;

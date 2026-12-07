@@ -31,6 +31,9 @@
   import Panel from '../ui/Panel.svelte'
   import PopoverList from '../ui/PopoverList.svelte'
   import UsageChip from './UsageChip.svelte'
+  import PrsChip from './PrsChip.svelte'
+  import PrsPanel from './PrsPanel.svelte'
+  import { pullRequests } from '../../stores/pull-requests.svelte'
   import { nova } from '../../stores/nova.svelte'
   import SkipApprovalsMarker from './SkipApprovalsMarker.svelte'
 
@@ -309,6 +312,7 @@
       >
     {/if}
     <UsageChip sessionId={header.id} />
+    <PrsChip prs={header.prs} onclick={() => pullRequests.openPanel(header.id)} />
     <IconButton label="Nova" icon="nova" aria-pressed={nova.open} onclick={() => nova.toggle()} />
     <span
       class="relative inline-flex"
@@ -361,3 +365,10 @@
 </Panel>
 
 <KnowledgeSuggestionsDialog />
+{#if pullRequests.panelSessionId === header.id}
+  <PrsPanel
+    requests={pullRequests.forSession(header.id)}
+    onclose={() => pullRequests.closePanel()}
+    onopen={(url) => void pullRequests.openUrl(url)}
+  />
+{/if}

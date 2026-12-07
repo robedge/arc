@@ -50,6 +50,8 @@ const MESSAGES: Record<ErrorCode, MessageEntry> = {
   NO_REMOTE: 'No remote configured',
   WAITING_FOR_CHECKOUT: 'Waiting for your checkout',
   PUSH_FAILED: 'The push failed.',
+  FORGE_REJECTED: (e) => e.details?.reason ?? 'The host refused the request.',
+  LOG_UNAVAILABLE: 'Log not available in Arc',
   PLUGIN_FAILED: 'The plugin change failed.',
   PLUGIN_BUSY: 'Another plugin change is in progress.',
   NOTE_NOT_FOUND: 'That note no longer exists.',

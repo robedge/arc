@@ -1,0 +1,28 @@
+{
+  "auth": "signed-in",
+  "routes": [
+    {
+      "argv": ["api", "projects/*"],
+      "stdout": "mr-list.json"
+    },
+    {
+      "argv": [
+        "mr",
+        "create",
+        "--repo",
+        "*",
+        "--source-branch",
+        "*",
+        "--target-branch",
+        "*",
+        "--title",
+        "*",
+        "--description",
+        "*",
+        "**"
+      ],
+      "exit": 1,
+      "stderr": "create.stderr.txt"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "cwd": "<SCRATCH>/claude",
+  "stdin": "input.txt (the session notes), closed after the write",
+  "command": "claude",
+  "argv": [
+    "-p",
+    "--model",
+    "haiku",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--include-partial-messages",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources",
+    "project",
+    "--settings",
+    "<SCRATCH>/claude/settings.json",
+    "--system-prompt",
+    "<contents of instruction.txt>",
+    "--no-session-persistence"
+  ],
+  "settingsJson": { "disableAllHooks": true },
+  "exitCode": 0,
+  "wallSeconds": 4.43
+}

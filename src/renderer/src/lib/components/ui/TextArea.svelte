@@ -10,6 +10,7 @@
     rows?: number
     disabled?: boolean
     readonly?: boolean
+    placeholder?: string
     hideLabel?: boolean
     /** Monospace text, for notes and code. */
     mono?: boolean
@@ -25,6 +26,7 @@
     maxlength,
     disabled = false,
     readonly = false,
+    placeholder,
     hideLabel = false,
     mono = false
   }: Props = $props()
@@ -40,6 +42,7 @@
     {rows}
     {disabled}
     {readonly}
+    {placeholder}
     aria-invalid={error ? 'true' : 'false'}
     aria-describedby={error ? `${id}-error` : undefined}
     class="min-h-[var(--size-hit)] w-full resize-y rounded-control border bg-surface-panel px-3 py-2 {mono

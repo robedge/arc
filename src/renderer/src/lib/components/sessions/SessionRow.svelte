@@ -93,6 +93,14 @@
         <Icon name={skipKind.icon} size={12} />
       </span>
     {/if}
+    {#if session.failedChecks}
+      <span
+        role="img"
+        aria-label="Checks failed"
+        data-failed-checks-dot
+        class="size-2 shrink-0 rounded-full bg-danger"
+      ></span>
+    {/if}
     <span class="shrink-0 text-xs text-text-muted">{relativeTime(session.lastActiveAt)}</span>
     <span
       class="shrink-0 text-xs font-semibold tracking-label uppercase {STATUS_TONE[

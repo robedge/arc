@@ -1,4 +1,5 @@
 /** Change review (spec 004): what a session changed, per repository, relative to where its branch started. */
+import type { ForgeHostId } from '../forge'
 
 export type ReviewFileStatus = 'A' | 'M' | 'D' | 'R'
 
@@ -48,11 +49,43 @@ export type ReviewFileSource = 'session' | 'uncommitted'
  * a push sends the real branch only. `pushed`: `newerCommits` counts commits on the session branch after the
  * pushed one (0 when the pushed sha is unknown). `no-remote`: the repository has no remote to push to.
  */
-export type ReviewPush =
+export type ReviewPushState =
   | { state: 'never' }
   | { state: 'pushed'; remote: string; at: number; newerCommits: number }
   | { state: 'no-remote' }
   | { state: 'waiting' }
+
+/** The pull or merge request of a repository's session branch that Arc knows about. */
+export interface ReviewRequestSummary {
+  /** The stored row, for `forge:open-external`. */
+  id: string
+  number: number
+  title: string
+  url: string
+  state: 'open' | 'draft'
+}
+
+/**
+ * What the review can offer for a pull or merge request (spec 017). `unsupported`: no remote, or a host other
+ * than github.com and gitlab.com. `signed-out`: the host's CLI is missing or not signed in (`message` and
+ * `command` are the banner). `not-pushed`: Arc has not pushed the branch. `ready`: pushed, no live request.
+ * `open`: an open or draft request exists.
+ */
+export type ReviewRequest =
+  | { status: 'unsupported' }
+  | {
+      status: 'signed-out'
+      host: ForgeHostId
+      reason: 'signed-out' | 'missing-cli'
+      message: string
+      command: string
+    }
+  | { status: 'not-pushed'; host: ForgeHostId }
+  | { status: 'ready'; host: ForgeHostId }
+  | { status: 'open'; host: ForgeHostId; request: ReviewRequestSummary }
+
+/** The push state with the repository's request status; `request` is absent where no forge service is wired. */
+export type ReviewPush = ReviewPushState & { request?: ReviewRequest }
 
 export interface ReviewRepo {
   projectId: string
@@ -89,6 +122,34 @@ export interface ReviewNote {
   messageId?: number
 }
 
+/**
+ * A reviewer's comment on a line of a file the session changed, from the pull or merge request (spec 017). Shown
+ * under its line like a note, with no reply or resolve. `author`, `body` and `tag` are host text.
+ */
+export interface ReviewPrComment {
+  id: string
+  /** The request's stored row, for `forge:send-comments`. */
+  requestId: string
+  projectId: string
+  host: ForgeHostId
+  /** "PR #412" or "MR !412". */
+  tag: string
+  author: string
+  isOwn: boolean
+  body: string
+  path: string
+  side: ReviewNoteSide
+  /** The line on that side, as the host numbered it. */
+  line: number
+  createdAt: number
+  status: 'new' | 'seen' | 'sent'
+  editedSinceSent: boolean
+  /** The line's text is not what it was when the comment was made ("Changed since this comment"); also true when `lineGone`. */
+  changedSince: boolean
+  /** The current diff has no such line (or the file is no longer a changed text file): show the comment at the top of its file. */
+  lineGone: boolean
+}
+
 export interface ReviewSnapshot {
   sessionId: string
   /** Git projects of the session that have a session branch, in project order. */
@@ -97,6 +158,8 @@ export interface ReviewSnapshot {
   workers: string[]
   /** Every note of the session, drafts and sent, oldest first. */
   notes: ReviewNote[]
+  /** The line comments of the session's open and draft requests, oldest first. Absent only in fixtures; the main process always sets it (empty without a request). */
+  prComments?: ReviewPrComment[]
 }
 
 export type DiffLineKind = 'ctx' | 'add' | 'del'

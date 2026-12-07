@@ -68,6 +68,8 @@ export interface MergeGit {
   changedFiles(repo: string, from: string, to: string): Promise<string[]>
   /** `log --oneline <base>..<tip>`, newest first; without a usable base, the last commits of the tip. */
   commitsOnBranch(repo: string, base: string | null, tip: string): Promise<CommitLine[]>
+  /** `diff --stat --no-color --no-ext-diff <base> <tip>`: the per-file summary of what the session changed; empty when git cannot say. */
+  diffStat(repo: string, base: string, tip: string): Promise<string>
 }
 
 export function pendingRef(branch: string): string {
@@ -213,6 +215,11 @@ export function createMergeGit(git: GitRunner, sessionGit: SessionGit): MergeGit
     async changedFiles(repo, from, to) {
       const out = await git(repo, ['diff', '--name-only', '-z', from, to])
       return out.split('\0').filter((p) => p !== '')
+    },
+    async diffStat(repo, base, tip) {
+      return (
+        (await tryGit(repo, ['diff', '--stat', '--no-color', '--no-ext-diff', base, tip])) ?? ''
+      ).trimEnd()
     },
     async commitsOnBranch(repo, base, tip) {
       const range = base === null ? ['-n', '30', tip] : [`${base}..${tip}`]

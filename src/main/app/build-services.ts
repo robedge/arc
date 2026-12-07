@@ -90,13 +90,24 @@ import { ReviewService } from '../review/review-service'
 import { UndoService } from '../review/undo-service'
 import { PushService } from '../review/push-service'
 import { createPushGit } from '../git/push'
+import { CheckService } from '../forge/check-service'
+import { DraftService } from '../forge/draft-service'
+import { createForgeCli } from '../forge/forge-cli'
+import type { ForgeCliDeps } from '../forge/forge-cli'
+import { ForgeService } from '../forge/forge-service'
+import { PullRequestsRepo } from '../db/repositories/pull-requests-repo'
+import { PrChecksRepo } from '../db/repositories/pr-checks-repo'
+import { PrCommentsRepo } from '../db/repositories/pr-comments-repo'
+import { CommentService } from '../forge/comment-service'
+import { RequestNotices } from '../forge/request-notices'
+import { RequestWatcher } from '../forge/request-watcher'
 import { MergesRepo } from '../db/repositories/merges-repo'
 import { createSessionGit } from '../git/session-git'
 import { AttentionService } from '../sessions/attention-service'
-import { NotificationService } from '../sessions/notification-service'
+import { NotificationService, attentionNotice } from '../sessions/notification-service'
 import { SessionService } from '../sessions/session-service'
 import { emit } from '../ipc/register'
-import { cliLog, knowledgeLog, sessionsLog, voiceLog } from '../logging'
+import { cliLog, forgeLog, knowledgeLog, sessionsLog, voiceLog } from '../logging'
 import { createMicAccess } from '../voice/mic-access'
 import { ModelManager } from '../voice/model-manager'
 import { resolveManifest } from '../voice/model-manifest'
@@ -457,11 +468,73 @@ function buildSessionServices(
   const mergeQueue = new MergeQueue()
   const pushGit = createPushGit()
   const worktreeGit = createWorktreeGit(git)
+  // The session service is built later; a found request is logged through it.
+  const sessionEventsRef = new LateRef<Pick<SessionService, 'logEvent'>>('the session service')
+  // The read-only runner and the one that opens a request resolve the CLIs the same way.
+  const forgeRuntime: ForgeCliDeps = {
+    isPackaged: app.isPackaged,
+    resolvePath: () => resolver.resolvePath(),
+    log: forgeLog
+  }
+  const forgeCli = createForgeCli(forgeRuntime)
+  const pullRequestsRepo = new PullRequestsRepo(db)
+  const prChecksRepo = new PrChecksRepo(db)
+  const prCommentsRepo = new PrCommentsRepo(db)
+  // The watcher needs the notifications and the session service, built later.
+  const watcherRef = new LateRef<Pick<RequestWatcher, 'refreshNow'>>('the request watcher')
+  // Send to brain reads a check through the check service, built after the session service.
+  const checksRef = new LateRef<Pick<CheckService, 'failedCheck'>>('the check service')
+  // Send to brain and the review's comments read the stored comments through the comment service, built after the session service.
+  const commentsRef = new LateRef<
+    Pick<CommentService, 'prepareSend' | 'markSent' | 'reviewComments'>
+  >('the comment service')
+  const forge = new ForgeService({
+    cli: forgeCli,
+    git,
+    pushGit,
+    sessionProjectsRepo,
+    pullRequestsRepo,
+    onFound: (n) => sessionEventsRef.get().logEvent(n.sessionId, n.kind, n.text, n.data),
+    onOpened: (n) => sessionEventsRef.get().logEvent(n.sessionId, n.kind, n.text, n.data),
+    refreshNow: (sessionId) => watcherRef.get().refreshNow(sessionId),
+    log: forgeLog
+  })
+  const forgeDrafts = new DraftService({
+    sessionProjectsRepo,
+    messagesRepo: new MessagesRepo(db),
+    mergeGit,
+    pullRequestsRepo,
+    sessionsRepo: new SessionsRepo(db),
+    workersRepo: new WorkersRepo(db),
+    supervisor,
+    models,
+    binaryFor: async (provider) =>
+      provider === 'claude'
+        ? resolver.claudeBinary()
+        : provider === 'codex'
+          ? resolver.codexBinary()
+          : resolver.cursorBinary(),
+    isProviderReady: (provider) => providerStatus.getStatus(provider)?.state === 'ok',
+    resolvePath: () => resolver.resolvePath(),
+    usage: usage.usage,
+    emit: {
+      chunk: (event) => emit('forge:draft-chunk', event),
+      done: (event) => emit('forge:draft-done', event)
+    },
+    folder: join(app.getPath('userData'), 'pr-draft'),
+    settingsPath: join(app.getPath('userData'), 'pr-draft-settings.json'),
+    // Only an e2e run shortens the 30 s limit (the timeout test cannot wait that long).
+    ...(process.env['HARNESS_E2E'] === '1' && Number(process.env['HARNESS_DRAFT_TIMEOUT_MS']) > 0
+      ? { timeoutMs: Number(process.env['HARNESS_DRAFT_TIMEOUT_MS']) }
+      : {}),
+    log: forgeLog
+  })
   const reviewService = new ReviewService({
     sessionProjectsRepo,
     mergeGit,
     reviewGit: createReviewGit(git),
     pushGit,
+    forge,
     attribution: createAttribution({
       git,
       workersRepo: new WorkersRepo(db),
@@ -511,6 +584,19 @@ function buildSessionServices(
   const getSessionDir = (sessionId: string): string =>
     join(app.getPath('userData'), 'sessions', sessionId)
   const sessions = new SessionService({
+    requests: { pullRequests: pullRequestsRepo, checks: prChecksRepo, comments: prCommentsRepo },
+    requestComments: {
+      prepareSend: (sessionId, requestId, commentIds) =>
+        commentsRef.get().prepareSend(sessionId, requestId, commentIds),
+      markSent: (sessionId, ids, messageId) =>
+        commentsRef.get().markSent(sessionId, ids, messageId),
+      reviewComments: (sessionId) => commentsRef.get().reviewComments(sessionId)
+    },
+    failedChecks: {
+      failedCheck: (sessionId, requestId, checkId) =>
+        checksRef.get().failedCheck(sessionId, requestId, checkId)
+    },
+    refreshRequests: (sessionId) => watcherRef.get().refreshNow(sessionId),
     branchQuestionsRepo,
     messageAttachmentsRepo,
     attachmentSender: new AttachmentSender({
@@ -619,13 +705,68 @@ function buildSessionServices(
     attentionRepo: new AttentionRepo(db),
     branchQuestionsRepo,
     sessionsRepo: new SessionsRepo(db),
+    failedChecksGroups: () => sessions.failedChecksGroupIds(),
     workerOf: (id) => workersRepo.get(id),
     emit,
-    onNewRequest: (notice) => notifications.notify(notice),
+    onNewRequest: (notice) => notifications.notify(attentionNotice(notice)),
     log: sessionsLog
   })
   attentionRef.bind(attention)
-  return { sessions, attention, attachments, messageAttachmentsRepo, branchQuestionsRepo }
+  sessionEventsRef.bind(sessions)
+  const requestWatcher = new RequestWatcher({
+    cli: forgeCli,
+    pullRequestsRepo,
+    checksRepo: prChecksRepo,
+    commentsRepo: prCommentsRepo,
+    viewerLogin: (host) => forge.viewerLogin(host),
+    sessionProjectsRepo,
+    notices: new RequestNotices({
+      pullRequestsRepo,
+      notify: (notice) => notifications.notify(notice)
+    }),
+    emitRequests: (event) => emit('session:requests', event),
+    onChanged: (sessionId) => sessions.requestsChanged(sessionId),
+    logEvent: (sessionId, kind, text, data) => sessions.logEvent(sessionId, kind, text, data),
+    env: process.env,
+    log: forgeLog
+  })
+  watcherRef.bind(requestWatcher)
+  const forgeChecks = new CheckService({
+    cli: forgeCli,
+    pullRequestsRepo,
+    checksRepo: prChecksRepo,
+    sessionProjectsRepo,
+    watcher: requestWatcher,
+    emitRequests: (event) => emit('session:requests', event),
+    onChanged: (sessionId) => sessions.requestsChanged(sessionId),
+    logEvent: (sessionId, kind, text, data) => sessions.logEvent(sessionId, kind, text, data),
+    log: forgeLog
+  })
+  checksRef.bind(forgeChecks)
+  commentsRef.bind(
+    new CommentService({
+      pullRequestsRepo,
+      commentsRepo: prCommentsRepo,
+      sessionProjectsRepo,
+      reviewService,
+      watcher: requestWatcher,
+      emitRequests: (event) => emit('session:requests', event),
+      onChanged: (sessionId) => sessions.requestsChanged(sessionId),
+      log: forgeLog
+    })
+  )
+  return {
+    sessions,
+    forge,
+    requestWatcher,
+    forgeDrafts,
+    forgeChecks,
+    forgeRuntime,
+    attention,
+    attachments,
+    messageAttachmentsRepo,
+    branchQuestionsRepo
+  }
 }
 
 /**
@@ -773,6 +914,7 @@ export function startServices(services: AppServices): void {
   void services.pluginView.rebuild()
   services.plans.pruneNotices()
   services.codexLimits.start()
+  services.requestWatcher.start()
   // A crash can leave a temporary merge working copy behind; git forgets removed ones on prune.
   void services.sessions
     .sweepWorktrees()

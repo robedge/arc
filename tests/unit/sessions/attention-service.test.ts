@@ -322,7 +322,10 @@ describe('counts and pushes', () => {
     addRequest('s1', { kind: 'question', question: 'Which?', action: null })
     addRequest('s1', { escalated: false })
     addRequest('s2', { status: 'approved' })
-    expect(attention.summary()).toEqual({ byGroup: { [rig.groupId]: 2 } })
+    expect(attention.summary()).toEqual({
+      byGroup: { [rig.groupId]: 2 },
+      failedChecksGroups: []
+    })
     const list = rig.service.list(rig.groupId)
     const s1 = list.find((s) => s.id === 's1')
     const s2 = list.find((s) => s.id === 's2')

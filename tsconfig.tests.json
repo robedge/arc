@@ -14,6 +14,7 @@
     "src/main/attachments/**/*",
     "src/main/bridge/**/*",
     "src/main/db/**/*",
+    "src/main/forge/**/*",
     "src/main/git/**/*",
     "src/main/groups/**/*",
     "src/main/knowledge/**/*",

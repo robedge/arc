@@ -1,0 +1,7 @@
+# Worker: commits one file and reports done.
+{"waitForStdin":"*"}
+{"init":true,"model":"claude-sonnet-5-5","mcp":true}
+{"shell":"echo fix.txt > fix.txt && git add fix.txt && git -c user.name=Fake -c user.email=fake@example.com commit -q -m 'Fix the build'"}
+{"mcp":{"tool":"report_done","args":{"summary":"Fixed the build"}}}
+{"say":"Done."}
+{"result":true}

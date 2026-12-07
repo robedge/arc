@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, lt } from 'drizzle-orm'
+import { and, asc, desc, eq, isNotNull, lt } from 'drizzle-orm'
 import type { DbHandle } from '../client'
 import { MessageState, messages } from '../schema'
 import type { MessageRow, NewMessageRow } from '../schema'
@@ -65,6 +65,27 @@ export class MessagesRepo {
 
   latest(sessionId: string, limit: number): MessageRow[] {
     return this.page(sessionId, null, limit)
+  }
+
+  /** The session's first user message, or undefined before the user has written one. */
+  firstUser(sessionId: string): MessageRow | undefined {
+    return this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.sessionId, sessionId), eq(messages.role, 'user')))
+      .orderBy(asc(messages.id))
+      .limit(1)
+      .get()
+  }
+
+  /** The session's user messages, oldest first. */
+  listUser(sessionId: string): MessageRow[] {
+    return this.db
+      .select()
+      .from(messages)
+      .where(and(eq(messages.sessionId, sessionId), eq(messages.role, 'user')))
+      .orderBy(asc(messages.id))
+      .all()
   }
 
   /** The id of the session's newest user message; undefined before the user has written one. */

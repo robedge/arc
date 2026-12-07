@@ -1,0 +1,24 @@
+[
+  {
+    "id": 5002,
+    "user": {
+      "login": "reviewer-ann",
+      "type": "User"
+    },
+    "body": "Looks good once the tests pass.",
+    "created_at": "2026-12-05T10:20:00Z",
+    "updated_at": "2026-12-05T10:20:00Z",
+    "html_url": "https://github.com/arc-test/api/pull/412#issuecomment-5002"
+  },
+  {
+    "id": 5003,
+    "user": {
+      "login": "fake-user",
+      "type": "User"
+    },
+    "body": "I will fix this after lunch.",
+    "created_at": "2026-12-05T10:25:00Z",
+    "updated_at": "2026-12-05T10:25:00Z",
+    "html_url": "https://github.com/arc-test/api/pull/412#issuecomment-5003"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "bucket": "pending",
+    "completedAt": "0001-01-01T00:00:00Z",
+    "link": "https://github.com/scratch-owner/arc-forge-scratch/actions/runs/47607465525/job/145949771535",
+    "name": "slow",
+    "startedAt": "2026-12-06T04:19:23Z",
+    "state": "IN_PROGRESS",
+    "workflow": "ci"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-06T04:17:28Z",
+    "link": "https://github.com/scratch-owner/arc-forge-scratch/actions/runs/47607465525/job/145949772855",
+    "name": "pass",
+    "startedAt": "2026-12-06T04:17:24Z",
+    "state": "SUCCESS",
+    "workflow": "ci"
+  }
+]

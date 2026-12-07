@@ -1,0 +1,31 @@
+{
+  "auth": "signed-in",
+  "routes": [
+    {
+      "argv": ["pr", "list", "--repo", "*", "--head", "*", "--state", "all", "--json", "*"],
+      "stdout": "pr-list.json"
+    },
+    {
+      "argv": [
+        "pr",
+        "create",
+        "--repo",
+        "*",
+        "--base",
+        "*",
+        "--head",
+        "*",
+        "--title",
+        "*",
+        "--body-file",
+        "-",
+        "**"
+      ],
+      "stdin": true,
+      "create": {
+        "url": "https://github.com/{repo}/pull/{n}",
+        "first": 412
+      }
+    }
+  ]
+}

@@ -13,6 +13,11 @@ import type { MessageAttachmentsRepo } from '../db/repositories/message-attachme
 import type { KnowledgeSuggestionsRepo } from '../db/repositories/knowledge-suggestions-repo'
 import type { UsageRepo } from '../db/repositories/usage-repo'
 import type { UsageSuggestionsRepo } from '../db/repositories/usage-suggestions-repo'
+import type { CheckService } from '../forge/check-service'
+import type { DraftService } from '../forge/draft-service'
+import type { ForgeCliDeps } from '../forge/forge-cli'
+import type { ForgeService } from '../forge/forge-service'
+import type { RequestWatcher } from '../forge/request-watcher'
 import type { GroupService } from '../groups/group-service'
 import type { ProjectService } from '../groups/project-service'
 import type { AvailabilityService } from '../knowledge/availability-service'
@@ -97,6 +102,14 @@ export interface AppServices {
   claudePlanProbe: ClaudePlanProbe | undefined
 
   sessions: SessionService
+  forge: ForgeService
+  /** Keeps the stored requests and checks current; started with the other background work. */
+  requestWatcher: RequestWatcher
+  forgeDrafts: DraftService
+  /** A check's log and what a rerun starts; the rerun command itself runs in the forge IPC handler. */
+  forgeChecks: CheckService
+  /** How the CLIs are found and run, for `forge-publish` (the handlers pass it on). */
+  forgeRuntime: ForgeCliDeps
   messageAttachmentsRepo: MessageAttachmentsRepo
   branchQuestionsRepo: BranchQuestionsRepo
   attention: AttentionService

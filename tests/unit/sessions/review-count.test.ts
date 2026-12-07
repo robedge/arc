@@ -59,7 +59,7 @@ describe('SessionService review', () => {
 
   it('returns the review snapshot for a known session and SESSION_NOT_FOUND otherwise', async () => {
     const { r, sessionId } = await openSession(() => Promise.resolve(0))
-    await expect(r.service.getReview(sessionId)).resolves.toEqual(snapshot)
+    await expect(r.service.getReview(sessionId)).resolves.toEqual({ ...snapshot, prComments: [] })
     expect(() => r.service.getReview('nope')).toThrow(
       expect.objectContaining({ code: 'SESSION_NOT_FOUND' })
     )

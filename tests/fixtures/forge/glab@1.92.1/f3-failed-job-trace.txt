@@ -1,0 +1,63 @@
+2026-12-06T04:20:32.394139Z 00O [0KRunning with gitlab-runner 19.7.0~pre.242.gef597434 (ef597434)[0;m
+2026-12-06T04:20:32.394177Z 00O [0K  on k8s.saas-linux-small-amd64.runners-manager.gitlab.com/default nezyxEJex, system ID: r_QfUPSCQh1z8T[0;m
+2026-12-06T04:20:32.394180Z 00O [0K  UUID: 019fd6c6-56c4-78a2-8961-bbb53e204387[0;m
+2026-12-06T04:20:32.394192Z 00O [0K  feature flags: FF_USE_GIT_PROACTIVE_AUTH:true, FF_HASH_CACHE_KEYS:true, FF_USE_JOB_ROUTER:true, FF_MACHINE_OPTIONS_EXPAND_ENV:true, FF_DOCKER_MACHINE_JSON_OUTPUT:true[0;m
+2026-12-06T04:20:32.394256Z 00O section_start:1796530832:prepare_executor
+[0K
+2026-12-06T04:20:32.394262Z 00O+[0K[36;1mPreparing the "docker+machine" executor[0;m[0;m
+2026-12-06T04:20:32.484101Z 00O [32;1mUsing default image[0;m
+2026-12-06T04:20:32.484146Z 00O [0KUsing Docker executor with image ruby:3.1 ...[0;m
+2026-12-06T04:20:32.484190Z 00O [0KUsing helper image:  us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434  (overridden, default would be  registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0 )[0;m
+2026-12-06T04:20:32.484199Z 00O [0KUsing effective pull policy of [always] for container us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434[0;m
+2026-12-06T04:20:32.484855Z 00O [0KPulling docker image us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434 ...[0;m
+2026-12-06T04:20:34.353824Z 00O [0KUsing docker image sha256:c189460777f75f4b3f20c5aa5a19a3bcbcc480eb605e4caeb3a630e2979f4e7a for us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434 with digest us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper@sha256:bc1b9c2c34b7b12254826405ad10b55ba9b84d62efb7804e65cc1a41144965c0 ...[0;m
+2026-12-06T04:20:41.039871Z 00O [0KUsing helper image:  us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434  (overridden, default would be  registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0 )[0;m
+2026-12-06T04:20:41.039891Z 00O [0KUsing effective pull policy of [always] for container us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434[0;m
+2026-12-06T04:20:41.041057Z 00O [0KUsing docker image sha256:c189460777f75f4b3f20c5aa5a19a3bcbcc480eb605e4caeb3a630e2979f4e7a for us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434 with digest us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper@sha256:bc1b9c2c34b7b12254826405ad10b55ba9b84d62efb7804e65cc1a41144965c0 ...[0;m
+2026-12-06T04:20:41.041074Z 00O [32;1mUsing default image[0;m
+2026-12-06T04:20:41.041130Z 00O [0KUsing effective pull policy of [always] for container ruby:3.1[0;m
+2026-12-06T04:20:41.041900Z 00O [0KPulling docker image ruby:3.1 ...[0;m
+2026-12-06T04:20:46.192266Z 00O [0KUsing docker image sha256:9981df1d883b246c27c62f8ccb9b57d3e07d14cee8092299e102b4a69c35ea61 for ruby:3.1 with digest ruby@sha256:91627f55e8969006aab67d15c92fb930500ff73948803da1330b8a853fecebb5 ...[0;m
+2026-12-06T04:20:46.192358Z 00O section_end:1796530846:prepare_executor
+[0K
+2026-12-06T04:20:46.192488Z 00O+section_start:1796530846:prepare_script
+[0K
+2026-12-06T04:20:46.192493Z 00O+[0K[36;1mPreparing environment[0;m[0;m
+2026-12-06T04:20:46.192524Z 00O [0KUsing helper image:  us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434  (overridden, default would be  registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:x86_64-v19.7.0 )[0;m
+2026-12-06T04:20:46.192532Z 00O [0KUsing effective pull policy of [always] for container us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434[0;m
+2026-12-06T04:20:46.193439Z 00O [0KUsing docker image sha256:c189460777f75f4b3f20c5aa5a19a3bcbcc480eb605e4caeb3a630e2979f4e7a for us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper:ef597434 with digest us-east1-docker.pkg.dev/gitlab-com-artifact-registry/containers-public/gitlab-runner-helper@sha256:bc1b9c2c34b7b12254826405ad10b55ba9b84d62efb7804e65cc1a41144965c0 ...[0;m
+2026-12-06T04:20:46.193453Z 00O [0KUsing effective pull policy of [always] for container sha256:c189460777f75f4b3f20c5aa5a19a3bcbcc480eb605e4caeb3a630e2979f4e7a[0;m
+2026-12-06T04:20:50.514465Z 01O Running on runner-nezyxejex-project-89928074-concurrent-0 via runner-nezyxejex-s-l-s-amd64-1796530801-e52afbb8...
+2026-12-06T04:20:50.517501Z 01O Running on CPU: INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz (avx, avx2, avx512f)
+2026-12-06T04:20:50.620694Z 00O section_end:1796530850:prepare_script
+[0K
+2026-12-06T04:20:50.621219Z 00O+section_start:1796530850:get_sources
+[0K
+2026-12-06T04:20:50.621225Z 00O+[0K[36;1mGetting source from Git repository[0;m[0;m
+2026-12-06T04:20:50.826901Z 01O [32;1mGitaly correlation ID: 301abeb16f274eebb57d098d2dd1445c[0;m
+2026-12-06T04:20:50.832520Z 01O [32;1mFetching changes with git depth set to 20...[0;m
+2026-12-06T04:20:50.836699Z 01O Initialized empty Git repository in /builds/scratch-owner/arc-forge-scratch/.git/
+2026-12-06T04:20:50.838781Z 01O [32;1mCreated fresh repository.[0;m
+2026-12-06T04:20:51.248824Z 01O [32;1mChecking out 907ba8cc as detached HEAD (ref is refs/merge-requests/1/head)...[0;m
+2026-12-06T04:20:51.285968Z 01O 
+2026-12-06T04:20:51.285974Z 01O [32;1mSkipping Git submodules setup[0;m
+2026-12-06T04:20:51.286066Z 01O [32;1m$ git remote set-url origin "${CI_REPOSITORY_URL}" || echo 'Not a git repository; skipping'[0;m
+2026-12-06T04:20:51.391284Z 00O section_end:1796530851:get_sources
+[0K
+2026-12-06T04:20:51.392088Z 00O+section_start:1796530851:step_script
+[0K
+2026-12-06T04:20:51.392096Z 00O+[0K[36;1mExecuting "step_script" stage of the job script[0;m[0;m
+2026-12-06T04:20:51.392155Z 00O [32;1mUsing default image[0;m
+2026-12-06T04:20:51.392200Z 00O [0KUsing effective pull policy of [always] for container ruby:3.1[0;m
+2026-12-06T04:20:51.393263Z 00O [0KUsing docker image sha256:9981df1d883b246c27c62f8ccb9b57d3e07d14cee8092299e102b4a69c35ea61 for ruby:3.1 with digest ruby@sha256:91627f55e8969006aab67d15c92fb930500ff73948803da1330b8a853fecebb5 ...[0;m
+2026-12-06T04:20:51.618888Z 01O [32;1m$ echo "ERROR: something"[0;m
+2026-12-06T04:20:51.618939Z 01O ERROR: something
+2026-12-06T04:20:51.618941Z 01O [32;1m$ exit 1[0;m
+2026-12-06T04:20:51.718604Z 00O section_end:1796530851:step_script
+[0K
+2026-12-06T04:20:51.719641Z 00O+section_start:1796530851:cleanup_file_variables
+[0K
+2026-12-06T04:20:51.719650Z 00O+[0K[36;1mCleaning up project directory and file based variables[0;m[0;m
+2026-12-06T04:20:52.018103Z 00O section_end:1796530852:cleanup_file_variables
+[0K
+2026-12-06T04:20:52.028441Z 00O [31;1mERROR: Job failed: exit code 1[0;m

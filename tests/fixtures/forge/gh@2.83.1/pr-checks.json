@@ -1,0 +1,123 @@
+[
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:41:46Z",
+    "description": "",
+    "event": "",
+    "link": "https://github.com/cli/cli/runs/145313985379",
+    "name": "CodeQL",
+    "startedAt": "2026-12-04T19:41:41Z",
+    "state": "SUCCESS",
+    "workflow": ""
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:47:39Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313665280",
+    "name": "build (macos-latest)",
+    "startedAt": "2026-12-04T19:41:14Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:42:49Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313665307",
+    "name": "integration-tests (macos-latest)",
+    "startedAt": "2026-12-04T19:41:14Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:45:30Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313664679",
+    "name": "build (ubuntu-latest)",
+    "startedAt": "2026-12-04T19:41:12Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:49:51Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313665279",
+    "name": "build (windows-latest)",
+    "startedAt": "2026-12-04T19:41:12Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:42:21Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313665373",
+    "name": "integration-tests (ubuntu-latest)",
+    "startedAt": "2026-12-04T19:41:12Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:43:46Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416158/job/145313665102",
+    "name": "integration-tests (windows-latest)",
+    "startedAt": "2026-12-04T19:41:12Z",
+    "state": "SUCCESS",
+    "workflow": "Unit and Integration Tests"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:43:22Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416141/job/145313641389",
+    "name": "CodeQL-Build (go, manual, ./.github/codeql/codeql-config.yml)",
+    "startedAt": "2026-12-04T19:41:10Z",
+    "state": "SUCCESS",
+    "workflow": "Code Scanning"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:41:51Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416141/job/145313640896",
+    "name": "CodeQL-Build (actions, none, security-and-quality)",
+    "startedAt": "2026-12-04T19:41:10Z",
+    "state": "SUCCESS",
+    "workflow": "Code Scanning"
+  },
+  {
+    "bucket": "pass",
+    "completedAt": "2026-12-04T19:43:59Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416107/job/145313631806",
+    "name": "lint",
+    "startedAt": "2026-12-04T19:41:08Z",
+    "state": "SUCCESS",
+    "workflow": "Lint"
+  },
+  {
+    "bucket": "fail",
+    "completedAt": "2026-12-04T19:41:50Z",
+    "description": "",
+    "event": "pull_request",
+    "link": "https://github.com/cli/cli/actions/runs/44657416107/job/145313631391",
+    "name": "govulncheck",
+    "startedAt": "2026-12-04T19:41:08Z",
+    "state": "FAILURE",
+    "workflow": "Lint"
+  }
+]

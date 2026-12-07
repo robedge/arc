@@ -36,8 +36,12 @@ export function sessionBranch(path: string): string {
  * Launches Arc on two repositories (api, web) whose `dev` already holds a 12-line config.txt, creates the
  * group and starts an autonomous session whose brain waits for the user to say SPAWN.
  */
-export async function launchReviewRig(): Promise<Rig> {
-  const rig = await launchRig({ scenario: SCENARIO, repos: [{ name: 'api' }, { name: 'web' }] })
+export async function launchReviewRig(env?: Record<string, string>): Promise<Rig> {
+  const rig = await launchRig({
+    scenario: SCENARIO,
+    repos: [{ name: 'api' }, { name: 'web' }],
+    ...(env ? { env } : {})
+  })
   const api = rig.repos['api']!
   writeFileSync(
     join(api, 'config.txt'),

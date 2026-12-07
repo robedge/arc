@@ -1,0 +1,32 @@
+[
+  {
+    "id": 3001,
+    "status": "failed",
+    "stage": "test",
+    "name": "build",
+    "allow_failure": false,
+    "started_at": "2026-12-05T10:00:00.000Z",
+    "finished_at": "2026-12-05T10:02:10.000Z",
+    "web_url": "https://gitlab.com/arc-test/api/-/jobs/3001"
+  },
+  {
+    "id": 3002,
+    "status": "success",
+    "stage": "test",
+    "name": "lint",
+    "allow_failure": false,
+    "started_at": "2026-12-05T10:00:00.000Z",
+    "finished_at": "2026-12-05T10:02:10.000Z",
+    "web_url": "https://gitlab.com/arc-test/api/-/jobs/3002"
+  },
+  {
+    "id": 3004,
+    "status": "failed",
+    "stage": "test",
+    "name": "test",
+    "allow_failure": false,
+    "started_at": "2026-12-05T10:00:00.000Z",
+    "finished_at": "2026-12-05T10:02:10.000Z",
+    "web_url": "https://gitlab.com/arc-test/api/-/jobs/3004"
+  }
+]

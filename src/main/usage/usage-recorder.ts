@@ -106,6 +106,19 @@ export interface PlanCheckUsage {
   contextWindow?: number | undefined
 }
 
+/** What one drafting call of the Open pull request dialog spent (spec 017). */
+export interface DraftUsage {
+  sessionId: string
+  /** Unique per call; makes the row idempotent. */
+  draftId: string
+  provider: ProviderId
+  model: string
+  input: number
+  cacheWrite: number
+  cacheRead: number
+  output: number
+}
+
 interface Pending {
   turnId: string | undefined
   input: number
@@ -445,6 +458,45 @@ export class UsageRecorder {
       return inserted
     } catch (error: unknown) {
       this.deps.log?.warn('could not record the plan check usage', error)
+      return false
+    }
+  }
+
+  /**
+   * One row for a drafting call: the brain's provider on its lightest model, so role `brain` and agent key `brain`
+   * (the role column only allows four values, and any other key would show as a worker in the session's panel),
+   * source `helper` (no fixed-setup share is charged to it) and no call count or call size (so the brain's
+   * context-size suggestions do not see it). Returns false when it was not stored.
+   */
+  recordDraft(draft: DraftUsage): boolean {
+    try {
+      const session = this.deps.sessionsRepo.getById(draft.sessionId)
+      if (!session) return false
+      const group = this.deps.groupsRepo.getById(session.groupId)
+      const { inserted } = this.deps.repo.record({
+        sessionId: draft.sessionId,
+        agentKey: 'brain',
+        agentRole: 'brain',
+        provider: draft.provider,
+        model: draft.model,
+        sessionName: session.name,
+        groupId: session.groupId,
+        groupName: group?.name ?? null,
+        at: this.deps.now(),
+        inputTokens: draft.input,
+        cacheWriteTokens: draft.cacheWrite,
+        cacheReadTokens: draft.cacheRead,
+        outputTokens: draft.output,
+        source: 'helper',
+        turnKey: `pr-draft:${draft.draftId}`
+      })
+      if (inserted) {
+        this.schedulePush(draft.sessionId)
+        this.scheduleChanged()
+      }
+      return inserted
+    } catch (error: unknown) {
+      this.deps.log?.warn('could not record the drafting usage', error)
       return false
     }
   }

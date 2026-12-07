@@ -1,0 +1,21 @@
+{
+  "cwd": "<SCRATCH>/cursor",
+  "stdin": "/dev/null",
+  "command": "agent",
+  "argv": [
+    "-p",
+    "--output-format",
+    "stream-json",
+    "--stream-partial-output",
+    "--mode",
+    "ask",
+    "--model",
+    "auto",
+    "--trust",
+    "--workspace",
+    "<SCRATCH>/cursor",
+    "<contents of prompt-combined.txt>"
+  ],
+  "exitCode": 0,
+  "wallSeconds": 5.98
+}

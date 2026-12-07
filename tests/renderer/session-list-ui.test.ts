@@ -1,6 +1,8 @@
 import { tick } from 'svelte'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
+import GroupSidebar from '../../src/renderer/src/lib/components/shell/GroupSidebar.svelte'
+import { groups } from '../../src/renderer/src/lib/stores/groups.svelte'
 import SessionRow from '../../src/renderer/src/lib/components/sessions/SessionRow.svelte'
 import SessionsTab from '../../src/renderer/src/lib/components/sessions/SessionsTab.svelte'
 import Conversation from '../../src/renderer/src/lib/components/sessions/Conversation.svelte'
@@ -42,6 +44,7 @@ const message = (id: number): SessionMessage => ({
 
 beforeEach(() => {
   sessionsList.byGroup = {}
+  sessionsList.failedChecksGroups = []
   activeSession.close()
   ui.selectedGroupId = 'g1'
   mockArc(() => ({ ok: true, data: [] }))
@@ -202,4 +205,57 @@ it('shows the Skipping approvals marker only on the skipping row', () => {
   cleanup()
   render(SessionRow, { session: summary('b', 1), onopen: () => {} })
   expect(screen.queryByRole('img', { name: 'Skipping approvals' })).toBeNull()
+})
+
+it('row shows a red dot named "Checks failed" only when the summary says so', () => {
+  render(SessionRow, {
+    session: { ...summary('a', 1), failedChecks: true },
+    onopen: () => {}
+  })
+  expect(screen.getByRole('img', { name: 'Checks failed' })).toBeTruthy()
+  cleanup()
+  render(SessionRow, { session: summary('b', 1), onopen: () => {} })
+  expect(screen.queryByRole('img', { name: 'Checks failed' })).toBeNull()
+})
+
+it('the group reports a failed check from the summary, loaded or not', async () => {
+  mockArc((channel) =>
+    channel === 'sessions:attention-summary'
+      ? { ok: true, data: { byGroup: {}, failedChecksGroups: ['g1'] } }
+      : { ok: true, data: [] }
+  )
+  expect(sessionsList.byGroup).toEqual({})
+  await sessionsList.loadAttention()
+  expect(sessionsList.hasFailedChecks('g1')).toBe(true)
+  expect(sessionsList.hasFailedChecks('g2')).toBe(false)
+  expect(sessionsList.hasFailedChecks('unknown')).toBe(false)
+})
+
+it('a session summary whose failed-checks flag changes refetches the summary', async () => {
+  const invoke = mockArc(() => ({
+    ok: true,
+    data: { byGroup: {}, failedChecksGroups: ['g2'] }
+  }))
+  sessionsList.applySummary({ groupId: 'g2', summary: summary('a', 1) })
+  expect(invoke).not.toHaveBeenCalled()
+  sessionsList.applySummary({ groupId: 'g2', summary: { ...summary('a', 1), failedChecks: true } })
+  await waitFor(() => expect(sessionsList.hasFailedChecks('g2')).toBe(true))
+})
+
+it('the sidebar shows a red dot beside the group, apart from the amber attention dot', () => {
+  groups.list = [
+    { id: 'g1', name: 'Alpha', createdAt: 1, updatedAt: 1 },
+    { id: 'g2', name: 'Beta', createdAt: 2, updatedAt: 2 }
+  ]
+  sessionsList.failedChecksGroups = ['g1']
+  sessionsList.attentionByGroup = { g1: 1 }
+  render(GroupSidebar)
+  const alpha = screen.getByRole('button', { name: /Alpha/ })
+  const beta = screen.getByRole('button', { name: /Beta/ })
+  expect(alpha.querySelector('[data-failed-checks-dot]')?.getAttribute('aria-label')).toBe(
+    'Checks failed'
+  )
+  expect(alpha.querySelector('[data-attention-dot]')).toBeTruthy()
+  expect(beta.querySelector('[data-failed-checks-dot]')).toBeNull()
+  sessionsList.attentionByGroup = {}
 })

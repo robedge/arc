@@ -1174,3 +1174,214 @@ describe('setConfig skipApprovals', () => {
     )
   })
 })
+
+describe('sendFailedCheck (spec 017)', () => {
+  const input = {
+    repoName: 'repo-a',
+    host: 'github' as const,
+    number: 412,
+    title: 'Retry the queue',
+    checkName: 'build',
+    lines: ['compile', '##[error]Process completed with exit code 1.']
+  }
+
+  it('is one ordinary visible user message in a Plan-first session, with a check-sent event', async () => {
+    const failedCheck = vi.fn(() => Promise.resolve(input))
+    rig = await makeRig(dir(), { failedChecks: { failedCheck } })
+    const sessionId = await startPastTitle()
+    const before = rig.messagesRepo.latest(sessionId, 50).length
+    const sentBefore = rig.adapter.last.sent.length
+
+    const { messageId } = await rig.service.sendFailedCheck(sessionId, 'r1', 'c1')
+    await settle()
+
+    expect(failedCheck).toHaveBeenCalledWith(sessionId, 'r1', 'c1')
+    const messages = rig.messagesRepo.latest(sessionId, 50)
+    expect(messages).toHaveLength(before + 1)
+    expect(messages.at(-1)).toMatchObject({ id: messageId, role: 'user' })
+    expect(messages.at(-1)?.content).toContain('Failed check: repo-a · PR #412')
+    expect(messages.at(-1)?.content).toContain('##[error]Process completed with exit code 1.')
+    // The brain gets the same text through the normal path; the session stays Plan-first and no worker starts.
+    expect(rig.adapter.last.sent).toHaveLength(sentBefore + 1)
+    expect(rig.adapter.last.sent.at(-1)).toBe(messages.at(-1)?.content)
+    expect(rig.sessionsRepo.getById(sessionId)?.mode).toBe('plan_first')
+    expect(rig.deps.workersRepo.listBySession(sessionId)).toEqual([])
+    expect(
+      rig.eventsRepo
+        .latest(sessionId, 20)
+        .filter((e) => e.kind === 'check-sent')
+        .map((e) => e.text)
+    ).toEqual(['You sent build in repo-a PR #412 to the brain'])
+  })
+
+  it('stores nothing and records no event when the log cannot be read', async () => {
+    const failedCheck = vi.fn(() => Promise.reject(new AppErrorException('LOG_UNAVAILABLE')))
+    rig = await makeRig(dir(), { failedChecks: { failedCheck } })
+    const sessionId = await startPastTitle()
+    const before = rig.messagesRepo.latest(sessionId, 50).length
+    await expect(rig.service.sendFailedCheck(sessionId, 'r1', 'c1')).rejects.toMatchObject({
+      code: 'LOG_UNAVAILABLE'
+    })
+    expect(rig.messagesRepo.latest(sessionId, 50)).toHaveLength(before)
+    expect(rig.eventsRepo.latest(sessionId, 50).some((e) => e.kind === 'check-sent')).toBe(false)
+  })
+
+  it('refuses an unknown session', async () => {
+    rig = await makeRig(dir(), { failedChecks: { failedCheck: vi.fn() } })
+    await expect(rig.service.sendFailedCheck('nope', 'r1', 'c1')).rejects.toMatchObject({
+      code: 'SESSION_NOT_FOUND'
+    })
+  })
+})
+
+describe('sendRequestComments (spec 017)', () => {
+  const input = {
+    repoName: 'repo-a',
+    host: 'github' as const,
+    number: 412,
+    comments: [
+      { author: 'sam', body: 'rename this', path: 'src/queue.ts', line: 42, side: 'new' as const },
+      { author: 'ann', body: 'looks good', path: null, line: null, side: null }
+    ]
+  }
+  const source = () => ({
+    prepareSend: vi.fn(() => ({ input, ids: ['c1', 'c2'] })),
+    markSent: vi.fn(),
+    reviewComments: vi.fn(() => Promise.resolve([]))
+  })
+
+  it('is one ordinary visible user message, marks the comments sent with it, and logs comments-sent', async () => {
+    const requestComments = source()
+    rig = await makeRig(dir(), { requestComments })
+    const sessionId = await startPastTitle()
+    const before = rig.messagesRepo.latest(sessionId, 50).length
+
+    const { messageId } = await rig.service.sendRequestComments(sessionId, 'r1', ['c1', 'c2'])
+    await settle()
+
+    expect(requestComments.prepareSend).toHaveBeenCalledWith(sessionId, 'r1', ['c1', 'c2'])
+    const messages = rig.messagesRepo.latest(sessionId, 50)
+    expect(messages).toHaveLength(before + 1)
+    expect(messages.at(-1)).toMatchObject({ id: messageId, role: 'user' })
+    expect(messages.at(-1)?.content).toContain('Review comments on repo-a PR #412 (2):')
+    expect(messages.at(-1)?.content).toContain('src/queue.ts · line 42')
+    expect(requestComments.markSent).toHaveBeenCalledExactlyOnceWith(
+      sessionId,
+      ['c1', 'c2'],
+      messageId
+    )
+    expect(rig.sessionsRepo.getById(sessionId)?.mode).toBe('plan_first')
+    expect(rig.deps.workersRepo.listBySession(sessionId)).toEqual([])
+    expect(
+      rig.eventsRepo
+        .latest(sessionId, 20)
+        .filter((e) => e.kind === 'comments-sent')
+        .map((e) => e.text)
+    ).toEqual(['You sent 2 comments on repo-a PR #412 to the brain'])
+  })
+
+  it('without ids sends what the request holds unsent', async () => {
+    const requestComments = source()
+    rig = await makeRig(dir(), { requestComments })
+    const sessionId = await startPastTitle()
+    await rig.service.sendRequestComments(sessionId, 'r1')
+    expect(requestComments.prepareSend).toHaveBeenCalledWith(sessionId, 'r1', undefined)
+  })
+
+  it('marks nothing sent and records no event when the message could not be stored', async () => {
+    const requestComments = source()
+    rig = await makeRig(dir(), { requestComments })
+    const sessionId = await startPastTitle()
+    vi.spyOn(rig.service, 'sendMessage').mockRejectedValue(new Error('the brain is gone'))
+    const before = rig.messagesRepo.latest(sessionId, 50).length
+    await expect(rig.service.sendRequestComments(sessionId, 'r1')).rejects.toThrow(
+      'the brain is gone'
+    )
+    expect(requestComments.markSent).not.toHaveBeenCalled()
+    expect(rig.messagesRepo.latest(sessionId, 50)).toHaveLength(before)
+    expect(rig.eventsRepo.latest(sessionId, 50).some((e) => e.kind === 'comments-sent')).toBe(false)
+  })
+
+  it('stores nothing when the comments cannot be prepared', async () => {
+    const requestComments = source()
+    requestComments.prepareSend.mockImplementation(() => {
+      throw new AppErrorException('VALIDATION_FAILED')
+    })
+    rig = await makeRig(dir(), { requestComments })
+    const sessionId = await startPastTitle()
+    const before = rig.messagesRepo.latest(sessionId, 50).length
+    await expect(rig.service.sendRequestComments(sessionId, 'r1')).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED'
+    })
+    expect(rig.messagesRepo.latest(sessionId, 50)).toHaveLength(before)
+    expect(requestComments.markSent).not.toHaveBeenCalled()
+  })
+
+  it('refuses an unknown session', async () => {
+    rig = await makeRig(dir(), { requestComments: source() })
+    await expect(rig.service.sendRequestComments('nope', 'r1')).rejects.toMatchObject({
+      code: 'SESSION_NOT_FOUND'
+    })
+  })
+
+  it('is refused where no comments are wired', async () => {
+    rig = await makeRig(dir())
+    const sessionId = await startPastTitle()
+    await expect(rig.service.sendRequestComments(sessionId, 'r1')).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED'
+    })
+  })
+
+  it('adds the request comments to the review, and a failure only leaves them out', async () => {
+    const comment = { id: 'c1', path: 'a.ts' }
+    const requestComments = source()
+    requestComments.reviewComments.mockResolvedValue([comment] as never)
+    rig = await makeRig(dir(), { requestComments })
+    const sessionId = await startPastTitle()
+    expect((await rig.service.getReview(sessionId)).prComments).toEqual([comment])
+    requestComments.reviewComments.mockRejectedValue(new Error('boom'))
+    expect((await rig.service.getReview(sessionId)).prComments).toEqual([])
+  })
+})
+
+describe('Push branch refreshes the requests (spec 017)', () => {
+  const outcome = { projectId: 'p1', branch: 'arc/x', remote: 'origin', sha: 'abc', pushedAt: 5 }
+
+  it('reads the host for the session after a successful push', async () => {
+    const refreshRequests = vi.fn()
+    const push = vi.fn(() => Promise.resolve(outcome))
+    rig = await makeRig(dir(), {
+      refreshRequests,
+      pushService: { preview: vi.fn(), push } as never
+    })
+    const sessionId = await start()
+    await rig.service.pushBranch(sessionId, 'p1')
+    expect(refreshRequests).toHaveBeenCalledExactlyOnceWith(sessionId)
+  })
+
+  it('does not refresh when the push fails', async () => {
+    const refreshRequests = vi.fn()
+    const push = vi.fn(() => Promise.reject(new AppErrorException('PUSH_FAILED')))
+    rig = await makeRig(dir(), {
+      refreshRequests,
+      pushService: { preview: vi.fn(), push } as never
+    })
+    const sessionId = await start()
+    await expect(rig.service.pushBranch(sessionId, 'p1')).rejects.toMatchObject({
+      code: 'PUSH_FAILED'
+    })
+    expect(refreshRequests).not.toHaveBeenCalled()
+  })
+
+  it('still answers the push when the refresh throws', async () => {
+    const refreshRequests = vi.fn(() => {
+      throw new Error('watcher gone')
+    })
+    rig = await makeRig(dir(), {
+      refreshRequests,
+      pushService: { preview: vi.fn(), push: vi.fn(() => Promise.resolve(outcome)) } as never
+    })
+    const sessionId = await start()
+    await expect(rig.service.pushBranch(sessionId, 'p1')).resolves.toMatchObject({ sha: 'abc' })
+  })
+})
